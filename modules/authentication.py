@@ -132,7 +132,7 @@ def render_login():
     with left_col:
         render_html("""
             <div class="login-left">
-                <div style="font-size:42px; margin-bottom:20px;">🎓</div>
+                <div style="font-size:42px; margin-bottom:20px;"></div>
                 <h1>Student Risk<br>Prediction System</h1>
                 <p><b>Smarter Insights. Better Student Outcomes.</b></p>
                 <p>

@@ -392,6 +392,7 @@ if page not in available_pages:
 # 8. SMART DASHBOARD
 # =========================================================
 
+
 if page == "Dashboard":
 
     # ---------- DASHBOARD HEADER ----------
@@ -509,6 +510,35 @@ if page == "Dashboard":
         ]
     })
 
+    # Light chart theme for better visibility in both app themes
+    def apply_light_risk_chart_theme(fig, height=380):
+        fig.update_layout(
+            template="plotly_white",
+            paper_bgcolor="#F7FAFF",
+            plot_bgcolor="#EEF4FB",
+            font=dict(color="#0B1F3A", size=13),
+            title_font=dict(color="#0B1F3A", size=18),
+            height=height,
+            margin=dict(l=30, r=20, t=65, b=40),
+            legend=dict(
+                font=dict(color="#0B1F3A")
+            )
+        )
+
+        fig.update_xaxes(
+            title_font=dict(color="#0B1F3A"),
+            tickfont=dict(color="#334155"),
+            gridcolor="#DCE6F1"
+        )
+
+        fig.update_yaxes(
+            title_font=dict(color="#0B1F3A"),
+            tickfont=dict(color="#334155"),
+            gridcolor="#DCE6F1"
+        )
+
+        return fig
+
     col1, col2 = st.columns(2)
 
     with col1:
@@ -520,7 +550,8 @@ if page == "Dashboard":
             values="Students",
             hole=0.60,
             color="Risk Level",
-            color_discrete_map=risk_colors
+            color_discrete_map=risk_colors,
+            title="Student Risk Distribution"
         )
 
         fig.update_traces(
@@ -532,10 +563,10 @@ if page == "Dashboard":
             text=f"<b>{total_students}</b><br>Students",
             x=0.5, y=0.5,
             showarrow=False,
-            font=dict(size=19, color=text_color)
+            font=dict(size=19, color="#0B1F3A")
         )
 
-        apply_chart_theme(fig, 380)
+        apply_light_risk_chart_theme(fig, 380)
         st.plotly_chart(fig, use_container_width=True)
 
     with col2:
@@ -547,11 +578,13 @@ if page == "Dashboard":
             y="Students",
             color="Risk Level",
             text="Students",
-            color_discrete_map=risk_colors
+            color_discrete_map=risk_colors,
+            title="Students by Risk Category"
         )
 
         fig.update_traces(
-            textposition="outside"
+            textposition="outside",
+            textfont=dict(color="#0B1F3A")
         )
 
         fig.update_layout(
@@ -560,7 +593,7 @@ if page == "Dashboard":
             xaxis_title="Risk Category"
         )
 
-        apply_chart_theme(fig, 380)
+        apply_light_risk_chart_theme(fig, 380)
         st.plotly_chart(fig, use_container_width=True)
 
     # ---------- RISK SUMMARY ----------
@@ -606,93 +639,6 @@ if page == "Dashboard":
 
     st.divider()
 
-    # ---------- ACADEMIC ANALYTICS ----------
-    st.subheader("📊 Academic Performance Analytics")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.markdown("**Attendance vs Academic Marks**")
-
-        fig = px.scatter(
-            students,
-            x="Attendance",
-            y="Marks",
-            color="Risk",
-            size="Assignments",
-            hover_name="Student",
-            hover_data=["Student ID", "Risk Score"],
-            color_discrete_map=risk_colors
-        )
-
-        fig.update_layout(
-            xaxis_title="Attendance (%)",
-            yaxis_title="Marks (%)",
-            xaxis_range=[0, 105],
-            yaxis_range=[0, 105]
-        )
-
-        apply_chart_theme(fig, 400)
-        st.plotly_chart(fig, use_container_width=True)
-
-    with col2:
-        st.markdown("**Average Academic Performance**")
-
-        performance_data = pd.DataFrame({
-            "Indicator": [
-                "Attendance", "Marks", "Assignments"
-            ],
-            "Average": [
-                average_attendance,
-                average_marks,
-                average_assignments
-            ]
-        })
-
-        fig = px.bar(
-            performance_data,
-            x="Indicator",
-            y="Average",
-            color="Indicator",
-            text_auto=".1f"
-        )
-
-        fig.update_layout(
-            yaxis_range=[0, 105],
-            yaxis_title="Average Percentage"
-        )
-
-        apply_chart_theme(fig, 400)
-        st.plotly_chart(fig, use_container_width=True)
-
-    st.divider()
-
-    # ---------- DEPARTMENT ANALYSIS ----------
-    st.subheader("🏫 Department-wise Performance")
-
-    department_summary = students.groupby(
-        "Department"
-    ).agg(
-        Total_Students=("Student ID", "count"),
-        Average_Attendance=("Attendance", "mean"),
-        Average_Marks=("Marks", "mean"),
-        Average_Assignments=("Assignments", "mean"),
-        At_Risk_Students=(
-            "Risk",
-            lambda x: x.isin(["High", "Critical"]).sum()
-        )
-    ).reset_index()
-
-    department_summary = department_summary.round(2)
-
-    st.dataframe(
-        department_summary,
-        use_container_width=True,
-        hide_index=True
-    )
-
-    st.divider()
-
     # ---------- PRIORITY STUDENTS ----------
     st.subheader("🚨 Students Requiring Immediate Attention")
 
@@ -714,9 +660,6 @@ if page == "Dashboard":
                 "Student ID",
                 "Student",
                 "Department",
-                "Attendance",
-                "Marks",
-                "Assignments",
                 "Risk",
                 "Risk Score"
             ]],
@@ -751,79 +694,6 @@ if page == "Dashboard":
     )
 
     st.divider()
-
-    # ---------- AUTOMATED ACADEMIC INSIGHTS ----------
-    st.subheader("💡 Smart Academic Insights")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        st.markdown("**Performance Insights**")
-
-        if average_attendance < 75:
-            st.warning(
-                f"Attendance is {average_attendance:.1f}%. "
-                "Attendance improvement is recommended."
-            )
-        else:
-            st.success("Overall attendance is satisfactory.")
-
-        if average_marks < 50:
-            st.warning(
-                "Average marks are low. "
-                "Consider additional academic support."
-            )
-        else:
-            st.success("Overall academic marks are satisfactory.")
-
-    with col2:
-
-        st.markdown("**Risk Insights**")
-
-        if critical_count:
-            st.error(
-                f"{critical_count} students are in critical-risk category."
-            )
-
-        if high_count:
-            st.warning(
-                f"{high_count} students are in high-risk category."
-            )
-
-        if at_risk_count == 0:
-            st.success("All students are currently outside high-risk categories.")
-
-        if average_assignments < 60:
-            st.warning(
-                "Assignment completion needs improvement."
-            )
-        else:
-            st.success("Assignment performance is satisfactory.")
-
-    st.divider()
-
-    # ---------- SEMESTER SUMMARY ----------
-    st.subheader("🎓 Semester Performance Summary")
-
-    semester_summary = students.groupby(
-        "Semester"
-    ).agg(
-        Total_Students=("Student ID", "count"),
-        Average_Attendance=("Attendance", "mean"),
-        Average_Marks=("Marks", "mean"),
-        Average_Assignments=("Assignments", "mean"),
-        At_Risk_Students=(
-            "Risk",
-            lambda x: x.isin(["High", "Critical"]).sum()
-        )
-    ).reset_index()
-
-    st.dataframe(
-        semester_summary.round(2),
-        use_container_width=True,
-        hide_index=True
-    )
 
     st.success(
         "Student Academic Intelligence Dashboard loaded successfully."

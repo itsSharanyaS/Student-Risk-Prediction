@@ -5,7 +5,6 @@ import plotly.express as px
 from modules.early_warning import render_early_warning
 from modules.recovery_success_tracker import render_recovery_success_tracker
 from modules.personalized_recovery_planner import render_recovery_planner
-from modules.personalized_recovery_planner import render_recovery_planner
 from pathlib import Path
 
 from modules.anomaly_detection import render_anomaly_detection
@@ -28,6 +27,24 @@ st.set_page_config(
 )
 
 DATA_PATH = Path("data/students.csv")
+
+# =========================================================
+# 2. AUTHENTICATION GATE
+# =========================================================
+
+if not is_authenticated():
+    render_login()
+    st.stop()
+
+current_role = get_user_role()
+current_username = get_username()
+
+# Set Dashboard as the landing page once per authenticated session.
+if not st.session_state.get("_post_login_landing_set", False):
+    st.session_state.current_page = "Smart Dashboard"
+    st.session_state.sidebar_page = "Smart Dashboard"
+    st.session_state.nav_select = "Choose a module"
+    st.session_state._post_login_landing_set = True
 
 # =========================================================
 # 2. LIGHT / DARK THEME
@@ -92,24 +109,6 @@ hr {{ border-color: {border_color} !important; }}
 </style>
 """, unsafe_allow_html=True)
 
-
-# =========================================================
-# 2A. AUTHENTICATION GATE
-# =========================================================
-
-if not is_authenticated():
-    render_login()
-    st.stop()
-
-current_role = get_user_role()
-current_username = get_username()
-
-# Set Dashboard as the landing page once per authenticated session.
-if not st.session_state.get("_post_login_landing_set", False):
-    st.session_state.current_page = "Smart Dashboard"
-    st.session_state.sidebar_page = "Smart Dashboard"
-    st.session_state.nav_select = "Choose a module"
-    st.session_state._post_login_landing_set = True
 
 # =========================================================
 # 3. RISK COLORS & CALCULATIONS

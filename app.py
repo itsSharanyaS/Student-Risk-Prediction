@@ -394,63 +394,153 @@ if page not in available_pages:
 
 if page == "Dashboard":
 
-    st.title("🎓 Student Academic Intelligence")
-    st.caption("Academic monitoring • Risk intelligence • Student success analytics")
-    st.divider()
+    # ---------- DASHBOARD HEADER ----------
+    st.markdown("""
+    <div style="
+        background: linear-gradient(120deg,#0B1F3A,#174A78);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    ">
+        <h1 style="color:white;margin:0;">
+            🎓 Student Academic Intelligence
+        </h1>
+        <p style="color:#DCE8F5;margin-top:10px;font-size:16px;">
+            Smart Student Monitoring | Academic Risk Prediction |
+            Performance Intelligence
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.subheader("📌 Academic Overview")
+    st.markdown(
+        f"Welcome, **{current_username}** | Role: **{current_role}**"
+    )
+
+    # ---------- KPI CARDS ----------
+    st.subheader("📊 Academic Overview")
+
+    def dashboard_card(title, value, subtitle, color, icon):
+        st.markdown(f"""
+        <div style="
+            background:{card_color};
+            border:1px solid {border_color};
+            border-left:5px solid {color};
+            border-radius:12px;
+            padding:20px;
+            min-height:125px;
+        ">
+            <div style="font-size:25px;">{icon}</div>
+            <div style="color:{secondary_text};font-size:14px;">
+                {title}
+            </div>
+            <div style="
+                color:{text_color};
+                font-size:30px;
+                font-weight:700;
+                margin:5px 0;
+            ">{value}</div>
+            <div style="color:{secondary_text};font-size:12px;">
+                {subtitle}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Total Students", total_students)
-    col2.metric("Students at Risk", at_risk_count, f"{risk_percentage:.1f}% of students")
-    col3.metric("Average Attendance", f"{average_attendance:.1f}%")
-    col4.metric("Average Marks", f"{average_marks:.1f}%")
+    with col1:
+        dashboard_card(
+            "Total Students", total_students,
+            "Registered students", "#2563EB", "👨‍🎓"
+        )
 
-    st.divider()
-    st.subheader("📚 Academic Performance Indicators")
+    with col2:
+        dashboard_card(
+            "High / Critical Risk", at_risk_count,
+            f"{risk_percentage:.1f}% of students",
+            "#DC2626", "🚨"
+        )
+
+    with col3:
+        dashboard_card(
+            "Average Attendance", f"{average_attendance:.1f}%",
+            "Overall attendance", "#0D9488", "📅"
+        )
+
+    with col4:
+        dashboard_card(
+            "Average Marks", f"{average_marks:.1f}%",
+            "Academic performance", "#7C3AED", "📚"
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # ---------- PERFORMANCE INDICATORS ----------
+    st.subheader("📈 Academic Performance Indicators")
 
     col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.markdown("**Attendance**")
-        st.progress(float(np.clip(average_attendance / 100, 0, 1)))
-        st.write(f"{average_attendance:.1f}%")
+    indicators = [
+        ("Attendance", average_attendance, "#2563EB"),
+        ("Marks", average_marks, "#0D9488"),
+        ("Assignments", average_assignments, "#7C3AED")
+    ]
 
-    with col2:
-        st.markdown("**Marks**")
-        st.progress(float(np.clip(average_marks / 100, 0, 1)))
-        st.write(f"{average_marks:.1f}%")
-
-    with col3:
-        st.markdown("**Assignments**")
-        st.progress(float(np.clip(average_assignments / 100, 0, 1)))
-        st.write(f"{average_assignments:.1f}%")
+    for col, (name, value, color) in zip(
+        [col1, col2, col3], indicators
+    ):
+        with col:
+            st.markdown(f"**{name}**")
+            st.progress(float(np.clip(value / 100, 0, 1)))
+            st.markdown(
+                f"<h3 style='color:{color};'>{value:.1f}%</h3>",
+                unsafe_allow_html=True
+            )
 
     st.divider()
-    st.subheader("🚨 Risk Intelligence Overview")
+
+    # ---------- RISK INTELLIGENCE ----------
+    st.subheader("🚨 Student Risk Intelligence")
 
     risk_data = pd.DataFrame({
         "Risk Level": risk_order,
-        "Students": [low_count, moderate_count, high_count, critical_count]
+        "Students": [
+            low_count, moderate_count,
+            high_count, critical_count
+        ]
     })
 
     col1, col2 = st.columns(2)
 
     with col1:
+        st.markdown("**Risk Distribution**")
+
         fig = px.pie(
             risk_data,
             names="Risk Level",
             values="Students",
-            hole=0.55,
+            hole=0.60,
             color="Risk Level",
             color_discrete_map=risk_colors
         )
-        fig.update_traces(textinfo="percent+label")
-        apply_chart_theme(fig)
+
+        fig.update_traces(
+            textinfo="percent+label",
+            textposition="outside"
+        )
+
+        fig.add_annotation(
+            text=f"<b>{total_students}</b><br>Students",
+            x=0.5, y=0.5,
+            showarrow=False,
+            font=dict(size=19, color=text_color)
+        )
+
+        apply_chart_theme(fig, 380)
         st.plotly_chart(fig, use_container_width=True)
 
     with col2:
+        st.markdown("**Students by Risk Category**")
+
         fig = px.bar(
             risk_data,
             x="Risk Level",
@@ -459,135 +549,285 @@ if page == "Dashboard":
             text="Students",
             color_discrete_map=risk_colors
         )
-        apply_chart_theme(fig)
+
+        fig.update_traces(
+            textposition="outside"
+        )
+
+        fig.update_layout(
+            showlegend=False,
+            yaxis_title="Number of Students",
+            xaxis_title="Risk Category"
+        )
+
+        apply_chart_theme(fig, 380)
         st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("Risk Summary")
+    # ---------- RISK SUMMARY ----------
+    st.markdown("**Risk Category Summary**")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("🟢 Low", low_count)
-    col2.metric("🟡 Moderate", moderate_count)
-    col3.metric("🟠 High", high_count)
-    col4.metric("🔴 Critical", critical_count)
+    with col1:
+        dashboard_card(
+            "Low Risk", low_count,
+            "Good academic condition", "#0D9488", "🟢"
+        )
 
-    if critical_count:
-        st.error(f"{critical_count} students require urgent attention.")
-    elif high_count:
-        st.warning(f"{high_count} high-risk students require monitoring.")
+    with col2:
+        dashboard_card(
+            "Moderate Risk", moderate_count,
+            "Needs regular monitoring", "#D97706", "🟡"
+        )
+
+    with col3:
+        dashboard_card(
+            "High Risk", high_count,
+            "Needs academic support", "#F97316", "🟠"
+        )
+
+    with col4:
+        dashboard_card(
+            "Critical Risk", critical_count,
+            "Requires urgent attention", "#DC2626", "🔴"
+        )
+
+    if critical_count > 0:
+        st.error(
+            f"🚨 Immediate attention required for "
+            f"{critical_count} critical-risk students."
+        )
+    elif high_count > 0:
+        st.warning(
+            f"⚠️ {high_count} high-risk students need monitoring."
+        )
     else:
         st.success("No high or critical risk students detected.")
 
     st.divider()
-    st.subheader("📈 Academic Performance Analytics")
+
+    # ---------- ACADEMIC ANALYTICS ----------
+    st.subheader("📊 Academic Performance Analytics")
 
     col1, col2 = st.columns(2)
 
     with col1:
+        st.markdown("**Attendance vs Academic Marks**")
+
         fig = px.scatter(
             students,
             x="Attendance",
             y="Marks",
-            size="Assignments",
             color="Risk",
-            color_discrete_map=risk_colors,
+            size="Assignments",
             hover_name="Student",
-            hover_data=["Student ID", "Assignments", "Risk Score"],
-            title="Attendance vs Marks"
+            hover_data=["Student ID", "Risk Score"],
+            color_discrete_map=risk_colors
         )
-        apply_chart_theme(fig)
+
+        fig.update_layout(
+            xaxis_title="Attendance (%)",
+            yaxis_title="Marks (%)",
+            xaxis_range=[0, 105],
+            yaxis_range=[0, 105]
+        )
+
+        apply_chart_theme(fig, 400)
         st.plotly_chart(fig, use_container_width=True)
 
     with col2:
+        st.markdown("**Average Academic Performance**")
+
         performance_data = pd.DataFrame({
-            "Metric": ["Attendance", "Marks", "Assignments"],
-            "Average": [average_attendance, average_marks, average_assignments]
+            "Indicator": [
+                "Attendance", "Marks", "Assignments"
+            ],
+            "Average": [
+                average_attendance,
+                average_marks,
+                average_assignments
+            ]
         })
 
         fig = px.bar(
             performance_data,
-            x="Metric",
+            x="Indicator",
             y="Average",
-            color="Metric",
-            text_auto=".1f",
-            title="Average Performance Indicators"
+            color="Indicator",
+            text_auto=".1f"
         )
-        fig.update_layout(yaxis_range=[0, 100])
-        apply_chart_theme(fig)
+
+        fig.update_layout(
+            yaxis_range=[0, 105],
+            yaxis_title="Average Percentage"
+        )
+
+        apply_chart_theme(fig, 400)
         st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-    st.subheader("🚨 Priority Student Monitoring")
+
+    # ---------- DEPARTMENT ANALYSIS ----------
+    st.subheader("🏫 Department-wise Performance")
+
+    department_summary = students.groupby(
+        "Department"
+    ).agg(
+        Total_Students=("Student ID", "count"),
+        Average_Attendance=("Attendance", "mean"),
+        Average_Marks=("Marks", "mean"),
+        Average_Assignments=("Assignments", "mean"),
+        At_Risk_Students=(
+            "Risk",
+            lambda x: x.isin(["High", "Critical"]).sum()
+        )
+    ).reset_index()
+
+    department_summary = department_summary.round(2)
+
+    st.dataframe(
+        department_summary,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.divider()
+
+    # ---------- PRIORITY STUDENTS ----------
+    st.subheader("🚨 Students Requiring Immediate Attention")
 
     priority_students = students[
         students["Risk"].isin(["High", "Critical"])
-    ].sort_values("Risk Score", ascending=False)
+    ].sort_values(
+        "Risk Score",
+        ascending=False
+    )
 
     if not priority_students.empty:
+
+        st.caption(
+            "Students are ordered by their calculated risk score."
+        )
+
         st.dataframe(
             priority_students[[
-                "Student ID", "Student", "Attendance",
-                "Marks", "Assignments", "Risk", "Risk Score"
+                "Student ID",
+                "Student",
+                "Department",
+                "Attendance",
+                "Marks",
+                "Assignments",
+                "Risk",
+                "Risk Score"
             ]],
             use_container_width=True,
             hide_index=True
         )
+
     else:
-        st.success("No high-priority students at this time.")
+        st.success("No priority students currently detected.")
 
     st.divider()
-    st.subheader("🏆 Top Academic Performers")
 
-    top_students = students.sort_values("Marks", ascending=False).head(5)
+    # ---------- TOP PERFORMERS ----------
+    st.subheader("🏆 Top 5 Academic Performers")
+
+    top_students = students.sort_values(
+        ["Marks", "Attendance"],
+        ascending=False
+    ).head(5)
 
     st.dataframe(
         top_students[[
-            "Student ID", "Student", "Attendance",
-            "Marks", "Assignments", "Risk"
+            "Student ID",
+            "Student",
+            "Attendance",
+            "Marks",
+            "Assignments",
+            "Risk"
         ]],
         use_container_width=True,
         hide_index=True
     )
 
     st.divider()
-    st.subheader("💡 Academic Insights")
+
+    # ---------- AUTOMATED ACADEMIC INSIGHTS ----------
+    st.subheader("💡 Smart Academic Insights")
 
     col1, col2 = st.columns(2)
 
     with col1:
+
+        st.markdown("**Performance Insights**")
+
         if average_attendance < 75:
-            st.warning(f"Average attendance is {average_attendance:.1f}%. Attendance support may be needed.")
+            st.warning(
+                f"Attendance is {average_attendance:.1f}%. "
+                "Attendance improvement is recommended."
+            )
         else:
-            st.success(f"Average attendance is {average_attendance:.1f}%.")
+            st.success("Overall attendance is satisfactory.")
 
         if average_marks < 50:
-            st.warning(f"Average marks are {average_marks:.1f}%. Academic support may be beneficial.")
+            st.warning(
+                "Average marks are low. "
+                "Consider additional academic support."
+            )
         else:
-            st.success(f"Average marks are {average_marks:.1f}%.")
+            st.success("Overall academic marks are satisfactory.")
 
     with col2:
-        if at_risk_count:
-            st.warning(f"{at_risk_count} students are classified High or Critical.")
-        else:
-            st.success("No High or Critical risk students.")
+
+        st.markdown("**Risk Insights**")
+
+        if critical_count:
+            st.error(
+                f"{critical_count} students are in critical-risk category."
+            )
+
+        if high_count:
+            st.warning(
+                f"{high_count} students are in high-risk category."
+            )
+
+        if at_risk_count == 0:
+            st.success("All students are currently outside high-risk categories.")
 
         if average_assignments < 60:
-            st.warning("Assignment performance needs attention.")
+            st.warning(
+                "Assignment completion needs improvement."
+            )
         else:
-            st.info("Assignment performance is satisfactory.")
+            st.success("Assignment performance is satisfactory.")
 
     st.divider()
+
+    # ---------- SEMESTER SUMMARY ----------
     st.subheader("🎓 Semester Performance Summary")
 
-    semester_summary = students.groupby("Semester").agg(
+    semester_summary = students.groupby(
+        "Semester"
+    ).agg(
         Total_Students=("Student ID", "count"),
         Average_Attendance=("Attendance", "mean"),
         Average_Marks=("Marks", "mean"),
         Average_Assignments=("Assignments", "mean"),
-        At_Risk_Students=("Risk", lambda x: x.isin(["High", "Critical"]).sum())
+        At_Risk_Students=(
+            "Risk",
+            lambda x: x.isin(["High", "Critical"]).sum()
+        )
     ).reset_index()
 
-    st.dataframe(semester_summary.round(2), use_container_width=True, hide_index=True)
+    st.dataframe(
+        semester_summary.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.success(
+        "Student Academic Intelligence Dashboard loaded successfully."
+    )
 
 
 # =========================================================

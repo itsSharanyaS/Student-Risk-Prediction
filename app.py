@@ -392,36 +392,327 @@ if page not in available_pages:
 # 8. SMART DASHBOARD
 # =========================================================
 
-# ---------- DASHBOARD HEADER ----------
-st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #EAF4FF, #C8E1FA, #B5D4F2);
-    padding: 30px;
-    border-radius: 15px;
-    margin-bottom: 25px;
-    border: 1px solid #B7D2EE;
-">
-    <h1 style="
-        color: #0B1F3A !important;
-        margin: 0;
-        font-size: 32px;
-        font-weight: 800;
-    ">
-        🎓 Student Academic Intelligence
-    </h1>
 
-    <p style="
-        color: #294766 !important;
-        margin-top: 12px;
-        font-size: 16px;
-        font-weight: 500;
-    ">
-        Smart Student Monitoring | Academic Risk Prediction |
-        Performance Intelligence
-    </p>
-</div>
-""", unsafe_allow_html=True)
+# =========================================================
+# 8. SMART DASHBOARD
+# =========================================================
 
+if page == "Dashboard":
+
+    # ---------- LIGHT BLUE DASHBOARD HEADER ----------
+    st.markdown("""
+    <div style="
+        background: linear-gradient(120deg, #EAF4FF, #C8E1FA, #B5D4F2);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        border: 1px solid #B7D2EE;
+    ">
+        <h1 style="
+            color: #0B1F3A !important;
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+        ">
+            🎓 Student Academic Intelligence
+        </h1>
+
+        <p style="
+            color: #294766 !important;
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: 500;
+        ">
+            Smart Student Monitoring | Academic Risk Prediction |
+            Performance Intelligence
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        f"Welcome, **{current_username}** | Role: **{current_role}**"
+    )
+
+    # ---------- KPI CARDS ----------
+    st.subheader("📊 Academic Overview")
+
+    def dashboard_card(title, value, subtitle, color, icon):
+        st.markdown(f"""
+        <div style="
+            background:{card_color};
+            border:1px solid {border_color};
+            border-left:5px solid {color};
+            border-radius:12px;
+            padding:20px;
+            min-height:125px;
+        ">
+            <div style="font-size:25px;">{icon}</div>
+            <div style="color:{secondary_text};font-size:14px;">
+                {title}
+            </div>
+            <div style="
+                color:{text_color};
+                font-size:30px;
+                font-weight:700;
+                margin:5px 0;
+            ">{value}</div>
+            <div style="color:{secondary_text};font-size:12px;">
+                {subtitle}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        dashboard_card(
+            "Total Students", total_students,
+            "Registered students", "#2563EB", "👨‍🎓"
+        )
+
+    with col2:
+        dashboard_card(
+            "High / Critical Risk", at_risk_count,
+            f"{risk_percentage:.1f}% of students",
+            "#DC2626", "🚨"
+        )
+
+    with col3:
+        dashboard_card(
+            "Average Attendance", f"{average_attendance:.1f}%",
+            "Overall attendance", "#0D9488", "📅"
+        )
+
+    with col4:
+        dashboard_card(
+            "Average Marks", f"{average_marks:.1f}%",
+            "Academic performance", "#7C3AED", "📚"
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    # ---------- PERFORMANCE INDICATORS ----------
+    st.subheader("📈 Academic Performance Indicators")
+
+    col1, col2, col3 = st.columns(3)
+
+    indicators = [
+        ("Attendance", average_attendance, "#2563EB"),
+        ("Marks", average_marks, "#0D9488"),
+        ("Assignments", average_assignments, "#7C3AED")
+    ]
+
+    for col, (name, value, color) in zip(
+        [col1, col2, col3], indicators
+    ):
+        with col:
+            st.markdown(f"**{name}**")
+            st.progress(float(np.clip(value / 100, 0, 1)))
+            st.markdown(
+                f"<h3 style='color:{color};'>{value:.1f}%</h3>",
+                unsafe_allow_html=True
+            )
+
+    st.divider()
+
+    # ---------- RISK INTELLIGENCE ----------
+    st.subheader("🚨 Student Risk Intelligence")
+
+    risk_data = pd.DataFrame({
+        "Risk Level": risk_order,
+        "Students": [
+            low_count, moderate_count,
+            high_count, critical_count
+        ]
+    })
+
+    # Light chart theme for both Light and Dark app themes
+    def apply_light_risk_chart_theme(fig, height=380):
+        fig.update_layout(
+            template="plotly_white",
+            paper_bgcolor="#F7FAFF",
+            plot_bgcolor="#EEF4FB",
+            font=dict(color="#0B1F3A", size=13),
+            title_font=dict(color="#0B1F3A", size=18),
+            height=height,
+            margin=dict(l=30, r=20, t=65, b=40),
+            legend=dict(font=dict(color="#0B1F3A"))
+        )
+
+        fig.update_xaxes(
+            title_font=dict(color="#0B1F3A"),
+            tickfont=dict(color="#334155"),
+            gridcolor="#DCE6F1"
+        )
+
+        fig.update_yaxes(
+            title_font=dict(color="#0B1F3A"),
+            tickfont=dict(color="#334155"),
+            gridcolor="#DCE6F1"
+        )
+
+        return fig
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("**Risk Distribution**")
+
+        fig = px.pie(
+            risk_data,
+            names="Risk Level",
+            values="Students",
+            hole=0.60,
+            color="Risk Level",
+            color_discrete_map=risk_colors,
+            title="Student Risk Distribution"
+        )
+
+        fig.update_traces(
+            textinfo="percent+label",
+            textposition="outside"
+        )
+
+        fig.add_annotation(
+            text=f"<b>{total_students}</b><br>Students",
+            x=0.5,
+            y=0.5,
+            showarrow=False,
+            font=dict(size=19, color="#0B1F3A")
+        )
+
+        apply_light_risk_chart_theme(fig, 380)
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col2:
+        st.markdown("**Students by Risk Category**")
+
+        fig = px.bar(
+            risk_data,
+            x="Risk Level",
+            y="Students",
+            color="Risk Level",
+            text="Students",
+            color_discrete_map=risk_colors,
+            title="Students by Risk Category"
+        )
+
+        fig.update_traces(
+            textposition="outside",
+            textfont=dict(color="#0B1F3A")
+        )
+
+        fig.update_layout(
+            showlegend=False,
+            yaxis_title="Number of Students",
+            xaxis_title="Risk Category"
+        )
+
+        apply_light_risk_chart_theme(fig, 380)
+        st.plotly_chart(fig, use_container_width=True)
+
+    # ---------- RISK SUMMARY ----------
+    st.markdown("**Risk Category Summary**")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        dashboard_card(
+            "Low Risk", low_count,
+            "Good academic condition", "#0D9488", "🟢"
+        )
+
+    with col2:
+        dashboard_card(
+            "Moderate Risk", moderate_count,
+            "Needs regular monitoring", "#D97706", "🟡"
+        )
+
+    with col3:
+        dashboard_card(
+            "High Risk", high_count,
+            "Needs academic support", "#F97316", "🟠"
+        )
+
+    with col4:
+        dashboard_card(
+            "Critical Risk", critical_count,
+            "Requires urgent attention", "#DC2626", "🔴"
+        )
+
+    if critical_count > 0:
+        st.error(
+            f"🚨 Immediate attention required for "
+            f"{critical_count} critical-risk students."
+        )
+    elif high_count > 0:
+        st.warning(
+            f"⚠️ {high_count} high-risk students need monitoring."
+        )
+    else:
+        st.success("No high or critical risk students detected.")
+
+    st.divider()
+
+    # ---------- PRIORITY STUDENTS ----------
+    st.subheader("🚨 Students Requiring Immediate Attention")
+
+    priority_students = students[
+        students["Risk"].isin(["High", "Critical"])
+    ].sort_values(
+        "Risk Score",
+        ascending=False
+    )
+
+    if not priority_students.empty:
+
+        st.caption(
+            "Students are ordered by their calculated risk score."
+        )
+
+        st.dataframe(
+            priority_students[[
+                "Student ID",
+                "Student",
+                "Department",
+                "Risk",
+                "Risk Score"
+            ]],
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+        st.success("No priority students currently detected.")
+
+    st.divider()
+
+    # ---------- TOP PERFORMERS ----------
+    st.subheader("🏆 Top 5 Academic Performers")
+
+    top_students = students.sort_values(
+        ["Marks", "Attendance"],
+        ascending=False
+    ).head(5)
+
+    st.dataframe(
+        top_students[[
+            "Student ID",
+            "Student",
+            "Attendance",
+            "Marks",
+            "Assignments",
+            "Risk"
+        ]],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.divider()
+
+    st.success(
+        "Student Academic Intelligence Dashboard loaded successfully."
+    )
 
     # ---------- KPI CARDS ----------
     st.subheader("📊 Academic Overview")

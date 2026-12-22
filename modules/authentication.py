@@ -33,7 +33,7 @@ def hash_password(password):
 
 
 # =====================================================
-# LOGIN FUNCTION
+# LOGIN VALIDATION
 # =====================================================
 
 def login_user(username, password):
@@ -52,12 +52,13 @@ def login_user(username, password):
 
 def render_login():
 
-    # CSS DESIGN
+    # ---------------- CSS DESIGN ----------------
+
     st.markdown("""
     <style>
 
     .stApp {
-        background-color: #F3F6FB;
+        background: #F3F6FB;
     }
 
     [data-testid="stHeader"] {
@@ -78,14 +79,14 @@ def render_login():
     }
 
     .login-left h1 {
-        color: white;
+        color: white !important;
         font-size: 32px;
         font-weight: 750;
         line-height: 1.3;
     }
 
     .login-left p {
-        color: #DCE8F8;
+        color: #DCE8F8 !important;
         font-size: 14px;
         line-height: 1.7;
     }
@@ -109,13 +110,13 @@ def render_login():
     }
 
     .login-heading h2 {
-        color: #17345F;
+        color: #17345F !important;
         font-size: 29px;
         font-weight: 700;
     }
 
     .login-heading p {
-        color: #718096;
+        color: #718096 !important;
         font-size: 14px;
     }
 
@@ -162,7 +163,8 @@ def render_login():
     """, unsafe_allow_html=True)
 
 
-    # TWO-COLUMN LAYOUT
+    # ---------------- TWO COLUMN LAYOUT ----------------
+
     left_col, right_col = st.columns(
         [1.1, 0.9],
         gap="large",
@@ -253,6 +255,8 @@ def render_login():
         """, unsafe_allow_html=True)
 
 
+        # ---------------- LOGIN FORM ----------------
+
         with st.form("professional_login_form"):
 
             username = st.text_input(
@@ -288,6 +292,8 @@ def render_login():
 
                     st.error("Invalid username or password")
 
+
+        # ---------------- FOOTER ----------------
 
         st.markdown("""
         <div class="login-footer">

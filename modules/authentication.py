@@ -52,6 +52,8 @@ def login_user(username, password):
 
 def render_login():
 
+        st.warning("NEW PROFESSIONAL LOGIN PAGE LOADED")
+
     # Custom CSS
     st.markdown("""
     <style>

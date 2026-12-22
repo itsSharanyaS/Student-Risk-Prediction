@@ -392,40 +392,6 @@ if page not in available_pages:
 # 8. SMART DASHBOARD
 # =========================================================
 
-
-if page == "Dashboard":
-
-
-# ---------- DASHBOARD HEADER ----------
-st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #EAF4FF, #C8E1FA, #B5D4F2);
-    padding: 30px;
-    border-radius: 15px;
-    margin-bottom: 25px;
-    border: 1px solid #B7D2EE;
-">
-    <h1 style="
-        color: #0B1F3A !important;
-        margin: 0;
-        font-size: 32px;
-        font-weight: 800;
-    ">
-        🎓 Student Academic Intelligence
-    </h1>
-
-    <p style="
-        color: #294766 !important;
-        margin-top: 12px;
-        font-size: 16px;
-        font-weight: 500;
-    ">
-        Smart Student Monitoring | Academic Risk Prediction |
-        Performance Intelligence
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
 # ---------- DASHBOARD HEADER ----------
 st.markdown("""
 <div style="

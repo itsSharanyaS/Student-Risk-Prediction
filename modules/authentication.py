@@ -54,7 +54,7 @@ def render_login():
 
     # ---------------- CSS DESIGN ----------------
 
-    st.markdown("""
+    st.html("""
     <style>
 
     .stApp {
@@ -160,7 +160,7 @@ def render_login():
     }
 
     </style>
-    """, unsafe_allow_html=True)
+    """)
 
 
     # ---------------- TWO COLUMN LAYOUT ----------------
@@ -178,7 +178,7 @@ def render_login():
 
     with left_col:
 
-        st.markdown("""
+        st.html("""
         <div class="login-left">
 
             <div style="font-size:42px; margin-bottom:20px;">
@@ -219,7 +219,6 @@ def render_login():
             </div>
 
         </div>
-        """, unsafe_allow_html=True)
 
 
     # =================================================
@@ -228,7 +227,7 @@ def render_login():
 
     with right_col:
 
-        st.markdown("""
+        st.html("""
         <div class="login-heading">
 
             <div style="font-size:38px;">🔐</div>
@@ -238,7 +237,6 @@ def render_login():
             <p>Sign in to access your dashboard</p>
 
         </div>
-        """, unsafe_allow_html=True)
 
 
         st.markdown("""
@@ -295,12 +293,11 @@ def render_login():
 
         # ---------------- FOOTER ----------------
 
-        st.markdown("""
+        st.html("""
         <div class="login-footer">
             Student Risk Prediction System<br>
             Academic Intelligence & Early Warning Platform
         </div>
-        """, unsafe_allow_html=True)
 
 
 # =====================================================

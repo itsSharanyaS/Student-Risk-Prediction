@@ -396,26 +396,37 @@ if page not in available_pages:
 if page == "Dashboard":
 
     # ---------- DASHBOARD HEADER ----------
-    st.markdown("""
-    <div style="
-        background: linear-gradient(120deg,#0B1F3A,#174A78);
-        padding: 30px;
-        border-radius: 15px;
-        margin-bottom: 25px;
+    
+# ---------- DASHBOARD HEADER ----------
+st.markdown("""
+<div style="
+    background: linear-gradient(120deg, #EAF4FF, #C8E1FA, #B5D4F2);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    border: 1px solid #B7D2EE;
+">
+    <h1 style="
+        color: #0B1F3A !important;
+        margin: 0;
+        font-size: 32px;
+        font-weight: 800;
     ">
-        <h1 style="color:white;margin:0;">
-            🎓 Student Academic Intelligence
-        </h1>
-        <p style="color:#DCE8F5;margin-top:10px;font-size:16px;">
-            Smart Student Monitoring | Academic Risk Prediction |
-            Performance Intelligence
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+        🎓 Student Academic Intelligence
+    </h1>
 
-    st.markdown(
-        f"Welcome, **{current_username}** | Role: **{current_role}**"
-    )
+    <p style="
+        color: #294766 !important;
+        margin-top: 12px;
+        font-size: 16px;
+        font-weight: 500;
+    ">
+        Smart Student Monitoring | Academic Risk Prediction |
+        Performance Intelligence
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
 
     # ---------- KPI CARDS ----------
     st.subheader("📊 Academic Overview")

@@ -4,9 +4,9 @@ import hashlib
 import hmac
 
 
-# =========================================================
+# =====================================================
 # AUTHENTICATION CONFIGURATION
-# =========================================================
+# =====================================================
 
 USERS = {
     "admin": {
@@ -24,17 +24,17 @@ USERS = {
 }
 
 
-# =========================================================
+# =====================================================
 # PASSWORD HASHING
-# =========================================================
+# =====================================================
 
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
 
-# =========================================================
+# =====================================================
 # LOGIN FUNCTION
-# =========================================================
+# =====================================================
 
 def login_user(username, password):
 
@@ -46,21 +46,18 @@ def login_user(username, password):
     return hmac.compare_digest(password, stored_password)
 
 
-# =========================================================
+# =====================================================
 # PROFESSIONAL LOGIN PAGE
-# =========================================================
+# =====================================================
 
 def render_login():
 
-    st.warning("NEW PROFESSIONAL LOGIN PAGE LOADED")
-
-    # Custom CSS
+    # CSS DESIGN
     st.markdown("""
     <style>
 
-    /* Main page */
     .stApp {
-        background-color: #F4F7FC;
+        background-color: #F3F6FB;
     }
 
     [data-testid="stHeader"] {
@@ -68,62 +65,53 @@ def render_login():
     }
 
     [data-testid="stMainBlockContainer"] {
-        max-width: 1150px;
+        max-width: 1200px;
         padding-top: 3rem;
-        padding-bottom: 2rem;
     }
 
-    /* Left information panel */
     .login-left {
-        background: linear-gradient(145deg, #102A56, #174A87);
-        padding: 55px 35px;
+        background: linear-gradient(145deg, #102A56, #1D5796);
+        padding: 45px 32px;
         border-radius: 18px;
-        min-height: 490px;
+        min-height: 520px;
         color: white;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
     }
 
     .login-left h1 {
         color: white;
-        font-size: 34px;
+        font-size: 32px;
         font-weight: 750;
         line-height: 1.3;
-        margin-bottom: 15px;
     }
 
     .login-left p {
         color: #DCE8F8;
-        font-size: 15px;
+        font-size: 14px;
         line-height: 1.7;
     }
 
     .feature-item {
         color: white;
-        font-size: 15px;
+        font-size: 14px;
         margin-top: 22px;
-        line-height: 1.5;
+        line-height: 1.6;
     }
 
     .feature-icon {
-        color: #8FC5FF;
+        color: #91C9FF;
         font-size: 20px;
-        margin-right: 10px;
+        margin-right: 8px;
     }
 
-    /* Right panel heading */
     .login-heading {
         text-align: center;
-        padding-top: 15px;
-        padding-bottom: 15px;
+        padding: 20px 0;
     }
 
     .login-heading h2 {
         color: #17345F;
         font-size: 29px;
         font-weight: 700;
-        margin-bottom: 5px;
     }
 
     .login-heading p {
@@ -131,7 +119,6 @@ def render_login():
         font-size: 14px;
     }
 
-    /* Input fields */
     .stTextInput label {
         color: #263B59 !important;
         font-weight: 600 !important;
@@ -140,33 +127,33 @@ def render_login():
     .stTextInput input {
         border-radius: 8px !important;
         border: 1px solid #D6DFEB !important;
-        padding: 12px !important;
-        background-color: #FFFFFF !important;
+        background-color: white !important;
+        color: #172B4D !important;
     }
 
-    /* Login button */
-    .stButton > button,
-    [data-testid="stFormSubmitButton"] button {
+    .stForm {
+        background-color: white;
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid #E1E8F0;
+    }
+
+    .stFormSubmitButton button {
         background-color: #1769AA !important;
         color: white !important;
         border: none !important;
         border-radius: 8px !important;
-        font-weight: 600 !important;
         height: 45px !important;
-        width: 100% !important;
-        margin-top: 12px;
+        font-weight: 600 !important;
     }
 
-    .stButton > button:hover,
-    [data-testid="stFormSubmitButton"] button:hover {
+    .stFormSubmitButton button:hover {
         background-color: #0F4F87 !important;
-        color: white !important;
     }
 
-    /* Footer */
     .login-footer {
         text-align: center;
-        color: #8A96A8;
+        color: #8995A5;
         font-size: 12px;
         margin-top: 25px;
     }
@@ -175,7 +162,7 @@ def render_login():
     """, unsafe_allow_html=True)
 
 
-    # Two-column layout
+    # TWO-COLUMN LAYOUT
     left_col, right_col = st.columns(
         [1.1, 0.9],
         gap="large",
@@ -183,9 +170,9 @@ def render_login():
     )
 
 
-    # =====================================================
-    # LEFT SIDE - PROJECT INTRODUCTION
-    # =====================================================
+    # =================================================
+    # LEFT PANEL
+    # =================================================
 
     with left_col:
 
@@ -202,7 +189,7 @@ def render_login():
             </h1>
 
             <p>
-                Smarter Insights. Better Student Outcomes.
+                <b>Smarter Insights. Better Student Outcomes.</b>
             </p>
 
             <p>
@@ -233,9 +220,9 @@ def render_login():
         """, unsafe_allow_html=True)
 
 
-    # =====================================================
-    # RIGHT SIDE - LOGIN FORM
-    # =====================================================
+    # =================================================
+    # RIGHT PANEL
+    # =================================================
 
     with right_col:
 
@@ -286,7 +273,6 @@ def render_login():
                 use_container_width=True
             )
 
-
             if submitted:
 
                 if login_user(username, password):
@@ -311,9 +297,9 @@ def render_login():
         """, unsafe_allow_html=True)
 
 
-# =========================================================
+# =====================================================
 # LOGOUT FUNCTION
-# =========================================================
+# =====================================================
 
 def logout_user():
 
@@ -324,27 +310,27 @@ def logout_user():
     st.rerun()
 
 
-# =========================================================
+# =====================================================
 # AUTHENTICATION STATUS
-# =========================================================
+# =====================================================
 
 def is_authenticated():
 
     return st.session_state.get("authenticated", False)
 
 
-# =========================================================
+# =====================================================
 # CURRENT USER ROLE
-# =========================================================
+# =====================================================
 
 def get_user_role():
 
     return st.session_state.get("user_role", None)
 
 
-# =========================================================
+# =====================================================
 # CURRENT USERNAME
-# =========================================================
+# =====================================================
 
 def get_username():
 

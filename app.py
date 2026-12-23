@@ -71,21 +71,29 @@ chart_template = "plotly_dark" if is_dark else "plotly_white"
 
 st.markdown(f"""
 <style>
-/* MAKE DROPDOWN ARROW DARK AND CLEAR */
+/* DROPDOWN ARROW - HIGH CONTRAST */
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div > div:last-child {{
+    background-color: #0B1F3A !important;
+    border-radius: 0 6px 6px 0 !important;
+    opacity: 1 !important;
+}}
 
 [data-testid="stSidebar"] [data-baseweb="select"] svg {{
-    color: #0B1F3A !important;
-    fill: #0B1F3A !important;
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
     opacity: 1 !important;
-    filter: brightness(0.2) contrast(2) !important;
-    width: 20px !important;
-    height: 20px !important;
+    visibility: visible !important;
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
 }}
 
 [data-testid="stSidebar"] [data-baseweb="select"] svg path {{
-    fill: #0B1F3A !important;
-    stroke: #0B1F3A !important;
-    stroke-width: 1.5px !important;
+    fill: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+    opacity: 1 !important;
 }}
 /* =========================================
    MAIN PAGE THEME

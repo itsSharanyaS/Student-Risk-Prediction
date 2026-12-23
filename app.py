@@ -207,10 +207,27 @@ st.markdown(f"""
 
 /* DROPDOWN ARROW */
 
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{
-    fill: #0B1F3A !important;
+
+[data-testid="stSidebar"] [data-baseweb="select"] svg {
     color: #0B1F3A !important;
-}}
+    fill: #0B1F3A !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    width: 20px !important;
+    height: 20px !important;
+}
+
+/* Keep dropdown control white */
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+}
+
+/* Keep arrow container visible */
+[data-testid="stSidebar"] [data-baseweb="select"] [data-baseweb="select-arrow"] {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
 
 
 /* DROPDOWN SEPARATOR */

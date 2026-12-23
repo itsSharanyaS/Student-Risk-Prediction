@@ -1542,11 +1542,3 @@ elif page == "About Project":
         "and is intended for demonstration and experimentation."
     )
 
-
-# =========================================================
-# 21. FOOTER
-# =========================================================
-
-st.sidebar.divider()
-st.sidebar.caption("Student Risk Prediction")
-st.sidebar.caption("Academic Intelligence Platform")

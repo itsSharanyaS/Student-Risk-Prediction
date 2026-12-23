@@ -50,6 +50,7 @@ if not st.session_state.get("_post_login_landing_set", False):
 # 2. LIGHT / DARK THEME
 # =========================================================
 
+
 NAVY = "#0B1F3A"
 WHITE = "#FFFFFF"
 
@@ -57,6 +58,7 @@ if "app_theme" not in st.session_state:
     st.session_state.app_theme = "Light"
 
 is_dark = st.session_state.app_theme == "Dark"
+
 bg_color = NAVY if is_dark else WHITE
 card_color = "#12243A" if is_dark else WHITE
 sidebar_color = NAVY
@@ -66,119 +68,246 @@ border_color = "#33465F" if is_dark else "#D7E0EA"
 control_bg = "#142B45" if is_dark else WHITE
 chart_template = "plotly_dark" if is_dark else "plotly_white"
 
+
 st.markdown(f"""
 <style>
-:root {{ --navy: {NAVY}; --white: {WHITE}; --page-bg: {bg_color}; --page-text: {text_color}; --card-border: {border_color}; }}
-/* Main page theme */
-.stApp, [data-testid="stMain"], [data-testid="stMainBlockContainer"],
-.main, .block-container {{ background: {bg_color} !important; color: {text_color} !important; }}
-[data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3,
-[data-testid="stMain"] h4, [data-testid="stMain"] p, [data-testid="stMain"] label,
-[data-testid="stMain"] span, [data-testid="stMain"] li,
+
+:root {{
+    --navy: {NAVY};
+    --white: {WHITE};
+    --page-bg: {bg_color};
+    --page-text: {text_color};
+    --card-border: {border_color};
+}}
+
+/* =========================================
+   MAIN PAGE THEME
+========================================= */
+
+.stApp,
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+.main,
+.block-container {{
+    background: {bg_color} !important;
+    color: {text_color} !important;
+}}
+
+[data-testid="stMain"] h1,
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3,
+[data-testid="stMain"] h4,
+[data-testid="stMain"] p,
+[data-testid="stMain"] label,
+[data-testid="stMain"] span,
+[data-testid="stMain"] li,
 [data-testid="stMain"] [data-testid="stWidgetLabel"],
 [data-testid="stMain"] [data-testid="stMetricLabel"],
-[data-testid="stMain"] [data-testid="stMetricValue"] {{ color: {text_color} !important; }}
-/* Navy sidebar, white labels */
-[data-testid="stSidebar"], [data-testid="stSidebar"] > div {{ background: {NAVY} !important; border-right: 1px solid {NAVY} !important; }}
-[data-testid="stSidebar"] * {{ color: {WHITE} !important; }}
-/* Stacked navigation radio labels */
-[data-testid="stSidebar"] [role="radiogroup"] {{ display: flex !important; flex-direction: column !important; gap: 2px !important; }}
-[data-testid="stSidebar"] [role="radiogroup"] label {{ padding: 6px 8px !important; border-radius: 6px !important; }}
-/* Metrics and data containers */
-[data-testid="stMetric"] {{ background: {card_color} !important; border: 1px solid {border_color} !important; padding: 16px 18px !important; border-radius: 10px !important; box-shadow: none !important; }}
-[data-testid="stMetricLabel"], [data-testid="stMetricValue"], [data-testid="stMetricDelta"] {{ color: {text_color} !important; }}
-[data-testid="stDataFrame"], [data-testid="stTable"] {{ border: 1px solid {border_color} !important; border-radius: 8px !important; background: {card_color} !important; }}
-/* Inputs/select boxes stay readable */
-[data-testid="stMain"] input, [data-testid="stMain"] textarea, [data-testid="stMain"] select,
-[data-testid="stMain"] [data-baseweb="select"] > div {{ background: {control_bg} !important; color: {text_color} !important; border: 1px solid {border_color} !important; }}
-[data-testid="stMain"] input::placeholder, [data-testid="stMain"] textarea::placeholder {{ color: {NAVY} !important; opacity: 1 !important; }}
-[data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="select"] ul,
-[role="listbox"], [role="option"] {{ background: {control_bg} !important; color: {text_color} !important; }}
-[data-baseweb="option"] *, [role="option"] * {{ color: {NAVY} !important; }}
-[data-testid="stSidebar"] input, [data-testid="stSidebar"] textarea,
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{ background: {control_bg} !important; color: {text_color} !important; border: 1px solid {WHITE} !important; }}
-[data-testid="stSidebar"] [data-baseweb="popover"], [data-testid="stSidebar"] [role="listbox"],
-[data-testid="stSidebar"] [role="option"] {{ background: {control_bg} !important; color: {text_color} !important; }}
+[data-testid="stMain"] [data-testid="stMetricValue"] {{
+    color: {text_color} !important;
+}}
 
-/* INPUTS AND DROPDOWNS */
+
+/* =========================================
+   NAVY SIDEBAR
+========================================= */
+
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div {{
+    background: {NAVY} !important;
+    border-right: 1px solid {NAVY} !important;
+}}
+
+[data-testid="stSidebar"] * {{
+    color: {WHITE} !important;
+}}
+
+
+/* =========================================
+   SIDEBAR NAVIGATION
+========================================= */
+
+[data-testid="stSidebar"] [role="radiogroup"] {{
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {{
+    padding: 6px 8px !important;
+    border-radius: 6px !important;
+}}
+
+
+/* =========================================
+   METRICS AND DATA CONTAINERS
+========================================= */
+
+[data-testid="stMetric"] {{
+    background: {card_color} !important;
+    border: 1px solid {border_color} !important;
+    padding: 16px 18px !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}}
+
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"],
+[data-testid="stMetricDelta"] {{
+    color: {text_color} !important;
+}}
+
+[data-testid="stDataFrame"],
+[data-testid="stTable"] {{
+    border: 1px solid {border_color} !important;
+    border-radius: 8px !important;
+    background: {card_color} !important;
+}}
+
+
+/* =========================================
+   MAIN PAGE INPUTS
+========================================= */
 
 [data-testid="stMain"] input,
 [data-testid="stMain"] textarea,
 [data-testid="stMain"] select,
-[data-testid="stMain"] [data-baseweb="select"] > div {
+[data-testid="stMain"] [data-baseweb="select"] > div {{
     background: {control_bg} !important;
     color: {text_color} !important;
     border: 1px solid {border_color} !important;
-}
+}}
 
 [data-testid="stMain"] input::placeholder,
-[data-testid="stMain"] textarea::placeholder {
-    color: {NAVY} !important;
+[data-testid="stMain"] textarea::placeholder {{
+    color: {secondary_text} !important;
     opacity: 1 !important;
-}
+}}
 
-/* SIDEBAR DROPDOWN BOX */
 
-[data-testid="stSidebar"] [data-baseweb="select"] > div {
+/* =========================================
+   SIDEBAR DROPDOWN BOX
+========================================= */
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{
     background: #FFFFFF !important;
     border: 1px solid #D7E0EA !important;
-}
+    border-radius: 9px !important;
+}}
+
 
 /* SELECTED DROPDOWN TEXT */
 
-[data-testid="stSidebar"] [data-baseweb="select"] span {
+[data-testid="stSidebar"] [data-baseweb="select"] span,
+[data-testid="stSidebar"] [data-baseweb="select"] input {{
     color: #0B1F3A !important;
-}
+    -webkit-text-fill-color: #0B1F3A !important;
+}}
+
 
 /* DROPDOWN ARROW */
 
-[data-testid="stSidebar"] [data-baseweb="select"] svg {
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{
     fill: #0B1F3A !important;
     color: #0B1F3A !important;
-}
+}}
 
-/* DROPDOWN OPTIONS */
+
+/* DROPDOWN SEPARATOR */
+
+[data-testid="stSidebar"] [data-baseweb="select"] [role="separator"] {{
+    background: #D7E0EA !important;
+}}
+
+
+/* =========================================
+   DROPDOWN OPTIONS
+========================================= */
 
 [data-baseweb="popover"],
 [data-baseweb="menu"],
-[role="listbox"] {
+[data-baseweb="popover"] > div,
+[role="listbox"] {{
     background: #FFFFFF !important;
-}
+    color: #0B1F3A !important;
+}}
 
 [data-baseweb="popover"] [role="option"],
-[role="listbox"] [role="option"] {
+[role="listbox"] [role="option"],
+[data-baseweb="menu"] [role="option"] {{
     background: #FFFFFF !important;
     color: #0B1F3A !important;
-}
+}}
 
 [data-baseweb="popover"] [role="option"] *,
-[role="listbox"] [role="option"] * {
+[role="listbox"] [role="option"] *,
+[data-baseweb="menu"] [role="option"] * {{
     color: #0B1F3A !important;
-}
+    -webkit-text-fill-color: #0B1F3A !important;
+}}
+
 
 /* DROPDOWN HOVER */
 
-[data-baseweb="popover"] [role="option"]:hover {
+[data-baseweb="popover"] [role="option"]:hover,
+[role="listbox"] [role="option"]:hover {{
     background: #EAF2FF !important;
-}
+    color: #0B1F3A !important;
+}}
 
-/* SIDEBAR INPUTS */
+
+/* =========================================
+   SIDEBAR INPUTS
+========================================= */
 
 [data-testid="stSidebar"] input,
-[data-testid="stSidebar"] textarea {
+[data-testid="stSidebar"] textarea {{
     background: #FFFFFF !important;
     color: #0B1F3A !important;
     border: 1px solid #D7E0EA !important;
-}
+}}
 
-/* Buttons */
-.stButton button, [data-testid="stDownloadButton"] button {{ background: {NAVY} !important; color: {WHITE} !important; border: 1px solid {NAVY} !important; border-radius: 8px !important; font-weight: 600 !important; }}
-.stButton button *, [data-testid="stDownloadButton"] button * {{ color: {WHITE} !important; }}
-hr {{ border-color: {border_color} !important; }}
-/* Keep sidebar open */
-[data-testid="stSidebarCollapseButton"], [data-testid="collapsedControl"] {{ display: none !important; }}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.stButton button,
+[data-testid="stDownloadButton"] button {{
+    background: {NAVY} !important;
+    color: {WHITE} !important;
+    border: 1px solid {NAVY} !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+}}
+
+.stButton button *,
+[data-testid="stDownloadButton"] button * {{
+    color: {WHITE} !important;
+}}
+
+
+/* =========================================
+   DIVIDERS
+========================================= */
+
+hr {{
+    border-color: {border_color} !important;
+}}
+
+
+/* =========================================
+   SIDEBAR CONTROLS
+========================================= */
+
+[data-testid="stSidebarCollapseButton"],
+[data-testid="collapsedControl"] {{
+    display: none !important;
+}}
+
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # =========================================================

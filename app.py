@@ -71,6 +71,34 @@ chart_template = "plotly_dark" if is_dark else "plotly_white"
 
 st.markdown(f"""
 <style>
+/* FINAL SIDEBAR DROPDOWN ARROW FIX */
+
+[data-testid="stSidebar"] [data-baseweb="select"] [role="combobox"] {{
+    background-color: #FFFFFF !important;
+    color: #0B1F3A !important;
+}}
+
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #0B1F3A !important;
+    fill: #0B1F3A !important;
+    width: 18px !important;
+    height: 18px !important;
+}}
+
+[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
+    fill: #0B1F3A !important;
+    stroke: #0B1F3A !important;
+}}
+
+[data-testid="stSidebar"] [data-baseweb="select"] [data-baseweb="select-arrow"] {{
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #0B1F3A !important;
+}}
 
 :root {{
     --navy: {NAVY};

@@ -1,19 +1,27 @@
+
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
+from pathlib import Path
+
 from modules.early_warning import render_early_warning
 from modules.recovery_success_tracker import render_recovery_success_tracker
 from modules.personalized_recovery_planner import render_recovery_planner
-from pathlib import Path
-
 from modules.anomaly_detection import render_anomaly_detection
 from modules.recovery_pathway import render_recovery_pathway
 from modules.faculty_dashboard import render_faculty_dashboard
 from modules.intervention_effectiveness import render_intervention_effectiveness
 from modules.academic_report_generator import render_academic_report_generator
-from modules.authentication import render_login, logout_user, is_authenticated, get_user_role, get_username
+from modules.authentication import (
+    render_login,
+    logout_user,
+    is_authenticated,
+    get_user_role,
+    get_username
+)
 from modules.database import render_database_dashboard
+
 
 # =========================================================
 # 1. PAGE CONFIGURATION
@@ -28,6 +36,7 @@ st.set_page_config(
 
 DATA_PATH = Path("data/students.csv")
 
+
 # =========================================================
 # 2. AUTHENTICATION GATE
 # =========================================================
@@ -39,17 +48,16 @@ if not is_authenticated():
 current_role = get_user_role()
 current_username = get_username()
 
-# Set Dashboard as the landing page once per authenticated session.
 if not st.session_state.get("_post_login_landing_set", False):
     st.session_state.current_page = "Smart Dashboard"
     st.session_state.sidebar_page = "Smart Dashboard"
     st.session_state.nav_select = "Choose a module"
     st.session_state._post_login_landing_set = True
 
-# =========================================================
-# 2. LIGHT / DARK THEME
-# =========================================================
 
+# =========================================================
+# 3. LIGHT / DARK THEME
+# =========================================================
 
 NAVY = "#0B1F3A"
 WHITE = "#FFFFFF"
@@ -69,32 +77,13 @@ control_bg = "#142B45" if is_dark else WHITE
 chart_template = "plotly_dark" if is_dark else "plotly_white"
 
 
+# =========================================================
+# 4. GLOBAL APPLICATION CSS
+# =========================================================
+
 st.markdown(f"""
 <style>
-/* DROPDOWN ARROW - HIGH CONTRAST */
 
-[data-testid="stSidebar"] [data-baseweb="select"] > div > div:last-child {{
-    background-color: #0B1F3A !important;
-    border-radius: 0 6px 6px 0 !important;
-    opacity: 1 !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{
-    color: #FFFFFF !important;
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    display: block !important;
-    width: 18px !important;
-    height: 18px !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
-    fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-    opacity: 1 !important;
-}}
 /* =========================================
    MAIN PAGE THEME
 ========================================= */
@@ -211,52 +200,14 @@ st.markdown(f"""
 }}
 
 
-/* SELECTED DROPDOWN TEXT */
+/* =========================================
+   DROPDOWN SELECTED TEXT
+========================================= */
 
 [data-testid="stSidebar"] [data-baseweb="select"] span,
 [data-testid="stSidebar"] [data-baseweb="select"] input {{
     color: #0B1F3A !important;
     -webkit-text-fill-color: #0B1F3A !important;
-}}
-
-
-
-/* DROPDOWN ARROW */
-
-/* DROPDOWN ARROW FIX */
-
-[data-testid="stSidebar"] [data-baseweb="select"] {{
-    background-color: #FFFFFF !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{
-    background-color: #FFFFFF !important;
-    border: 1px solid #D7E0EA !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{
-    color: #0B1F3A !important;
-    fill: #0B1F3A !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    display: block !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
-    fill: #0B1F3A !important;
-    stroke: #0B1F3A !important;
-    opacity: 1 !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] span {{
-    color: #0B1F3A !important;
-    -webkit-text-fill-color: #0B1F3A !important;
-}}
-
-/* DROPDOWN SEPARATOR */
-
-[data-testid="stSidebar"] [data-baseweb="select"] [role="separator"] {{
-    background: #D7E0EA !important;
 }}
 
 
@@ -287,7 +238,9 @@ st.markdown(f"""
 }}
 
 
-/* DROPDOWN HOVER */
+/* =========================================
+   DROPDOWN HOVER
+========================================= */
 
 [data-baseweb="popover"] [role="option"]:hover,
 [role="listbox"] [role="option"]:hover {{
@@ -345,13 +298,47 @@ hr {{
     display: none !important;
 }}
 
+
+/* =========================================
+   FINAL DROPDOWN ARROW FIX
+========================================= */
+
+/* Keep dropdown white */
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{
+    background-color: #FFFFFF !important;
+}}
+
+/* Keep arrow container visible */
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    filter: brightness(0) saturate(100%) !important;
+    width: 20px !important;
+    height: 20px !important;
+}}
+
+/* Force dark arrow shape */
+[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
+    fill: #0B1F3A !important;
+    stroke: #0B1F3A !important;
+    opacity: 1 !important;
+}}
+
+/* Arrow icon container */
+[data-testid="stSidebar"] [data-baseweb="select"] [data-baseweb="select-arrow"] {{
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: flex !important;
+}}
+
+
 </style>
 """, unsafe_allow_html=True)
 
 
-
 # =========================================================
-# 3. RISK COLORS & CALCULATIONS
+# 5. RISK COLORS & CALCULATIONS
 # =========================================================
 
 risk_colors = {
@@ -365,20 +352,25 @@ risk_order = ["Low", "Moderate", "High", "Critical"]
 
 
 def calculate_risk(row):
+
     attendance = row["Attendance"]
     marks = row["Marks"]
     assignments = row["Assignments"]
 
     if attendance < 50 or marks < 35:
         return "Critical"
+
     elif attendance < 60 or marks < 50 or assignments < 50:
         return "High"
+
     elif attendance < 80 or marks < 75 or assignments < 75:
         return "Moderate"
+
     return "Low"
 
 
 def calculate_risk_score(row):
+
     score = 0
 
     if row["Attendance"] < 50:
@@ -406,14 +398,19 @@ def calculate_risk_score(row):
 
 
 def refresh_student_data(df):
+
     df = df.copy()
 
     for col in ["Attendance", "Marks", "Assignments", "Semester"]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
     df = df.dropna(subset=[
-        "Student ID", "Student", "Attendance",
-        "Marks", "Assignments", "Semester"
+        "Student ID",
+        "Student",
+        "Attendance",
+        "Marks",
+        "Assignments",
+        "Semester"
     ])
 
     for col in ["Attendance", "Marks", "Assignments"]:
@@ -426,11 +423,12 @@ def refresh_student_data(df):
 
 
 # =========================================================
-# 4. LOAD DATA
+# 6. LOAD DATA
 # =========================================================
 
 @st.cache_data
 def load_students():
+
     if not DATA_PATH.exists():
         return None
 
@@ -438,14 +436,21 @@ def load_students():
     df.columns = df.columns.str.strip().str.lower()
 
     required_columns = [
-        "student_id", "name", "department",
-        "semester", "attendance", "marks", "assignments"
+        "student_id",
+        "name",
+        "department",
+        "semester",
+        "attendance",
+        "marks",
+        "assignments"
     ]
 
     missing = [c for c in required_columns if c not in df.columns]
 
     if missing:
-        raise ValueError("Missing CSV columns: " + ", ".join(missing))
+        raise ValueError(
+            "Missing CSV columns: " + ", ".join(missing)
+        )
 
     df = df.rename(columns={
         "student_id": "Student ID",
@@ -462,29 +467,37 @@ def load_students():
 
 try:
     loaded_students = load_students()
+
 except Exception as e:
     st.error(f"Dataset loading error: {e}")
     st.stop()
 
+
 if loaded_students is None:
     st.error("Dataset not found. Make sure data/students.csv exists.")
     st.stop()
+
 
 if "student_data" not in st.session_state:
     st.session_state.student_data = loaded_students.copy()
 
 students = refresh_student_data(st.session_state.student_data)
 
+
 # =========================================================
-# 5. DATA STORAGE HELPERS
+# 7. DATA STORAGE HELPERS
 # =========================================================
 
 def save_student_data(df):
+
     df = refresh_student_data(df)
 
     st.session_state.student_data = df.copy()
 
-    save_df = df.drop(columns=["Risk", "Risk Score"], errors="ignore")
+    save_df = df.drop(
+        columns=["Risk", "Risk Score"],
+        errors="ignore"
+    )
 
     save_df = save_df.rename(columns={
         "Student ID": "student_id",
@@ -497,33 +510,41 @@ def save_student_data(df):
     })
 
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+
     save_df.to_csv(DATA_PATH, index=False)
 
     st.cache_data.clear()
 
 
 def generate_student_id(df):
+
     existing_ids = df["Student ID"].astype(str).tolist()
 
     numbers = []
 
     for student_id in existing_ids:
+
         if student_id.startswith("4VM24CS"):
+
             suffix = student_id[-3:]
+
             if suffix.isdigit():
                 numbers.append(int(suffix))
 
     next_number = max(numbers, default=100) + 1
 
     while True:
+
         new_id = f"4VM24CS{next_number:03d}"
+
         if new_id not in existing_ids:
             return new_id
+
         next_number += 1
 
 
 # =========================================================
-# 6. GLOBAL METRICS
+# 8. GLOBAL METRICS
 # =========================================================
 
 total_students = len(students)
@@ -535,19 +556,22 @@ critical_count = (students["Risk"] == "Critical").sum()
 
 at_risk_count = high_count + critical_count
 
-risk_percentage = at_risk_count / total_students * 100 if total_students else 0
+risk_percentage = (
+    at_risk_count / total_students * 100
+    if total_students else 0
+)
 
 average_attendance = students["Attendance"].mean()
 average_marks = students["Marks"].mean()
 average_assignments = students["Assignments"].mean()
 
+
 # =========================================================
-# 7. CLEAN SIDEBAR: THEME, 9 MODULES, LOGOUT
+# 9. SIDEBAR NAVIGATION
 # =========================================================
 
 st.sidebar.markdown("## 🎓 Student Risk Prediction")
 
-# Theme selection
 st.sidebar.markdown("### Appearance")
 
 st.sidebar.radio(
@@ -560,7 +584,7 @@ st.sidebar.radio(
 
 st.sidebar.divider()
 
-# Main navigation
+
 MAIN_MODULES = [
     "Smart Dashboard",
     "Student Management",
@@ -570,22 +594,26 @@ MAIN_MODULES = [
     "Reports"
 ]
 
+
 selected_module = st.sidebar.selectbox(
     "Choose a Module",
     MAIN_MODULES,
     key="main_module_nav_v2"
 )
 
+
 st.sidebar.divider()
 
-# Map the selected main module to the existing page handlers
+
 if selected_module == "Smart Dashboard":
 
     page = "Dashboard"
 
+
 elif selected_module == "Student Management":
 
     page = "Student Management"
+
 
 elif selected_module == "AI Risk Prediction":
 
@@ -599,6 +627,7 @@ elif selected_module == "AI Risk Prediction":
         ],
         key="ai_risk_submenu"
     )
+
 
 elif selected_module == "Early Warning & Recovery":
 
@@ -617,6 +646,7 @@ elif selected_module == "Early Warning & Recovery":
         key="recovery_submenu"
     )
 
+
 elif selected_module == "Advanced Analytics":
 
     st.sidebar.markdown("### Advanced Analytics")
@@ -632,11 +662,16 @@ elif selected_module == "Advanced Analytics":
         key="analytics_submenu"
     )
 
+
 elif selected_module == "Reports":
 
     page = "Academic Report Generator"
 
-# Logout
+
+# =========================================================
+# LOGOUT
+# =========================================================
+
 st.sidebar.divider()
 
 if st.sidebar.button("🚪 Logout", use_container_width=True):
@@ -651,29 +686,31 @@ if st.sidebar.button("🚪 Logout", use_container_width=True):
         "recovery_submenu",
         "analytics_submenu"
     ]:
+
         st.session_state.pop(key, None)
 
     logout_user()
     st.rerun()
 
+
 st.sidebar.divider()
+
 st.sidebar.caption("Student Risk Prediction")
 st.sidebar.caption("Academic Intelligence Platform")
 
 
 # =========================================================
-# 7A. AVAILABLE PAGE ROUTES
+# 10. AVAILABLE PAGE ROUTES
 # =========================================================
 
 available_pages = [
+
     "Dashboard",
     "Student Management",
 
-    # AI Risk Prediction
     "Risk Prediction Center",
     "Explainable AI",
 
-    # Early Warning & Recovery
     "Early Warning Center",
     "Personalized Recovery Planner",
     "Recovery Plans",
@@ -681,13 +718,11 @@ available_pages = [
     "Recovery Success Tracker",
     "Intervention Effectiveness Analyzer",
 
-    # Advanced Analytics - only 4 features
     "Student Risk Trend Analyzer",
     "Subject-Level Intelligence",
     "Student Clustering",
     "Risk Forecasting",
 
-    # Reports
     "Academic Report Generator"
 ]
 
@@ -706,22 +741,18 @@ def apply_chart_theme(fig, height=400):
     return fig
 
 
-# Check selected page
 if page not in available_pages:
 
     st.error("This workspace is not available.")
     st.stop()
 
 
-
 # =========================================================
-# 8. SMART DASHBOARD
+# 11. SMART DASHBOARD
 # =========================================================
-
 
 if page == "Dashboard":
 
-    # ---------- LIGHT BLUE DASHBOARD HEADER ----------
     st.markdown("""
     <div style="
         background: linear-gradient(120deg, #EAF4FF, #C8E1FA, #B5D4F2);
@@ -754,8 +785,8 @@ if page == "Dashboard":
         f"Welcome, **{current_username}** | Role: **{current_role}**"
     )
 
-    # ---------- DASHBOARD CARD FUNCTION ----------
     def dashboard_card(title, value, subtitle, color, icon):
+
         st.markdown(f"""
         <div style="
             background:{card_color};
@@ -781,7 +812,9 @@ if page == "Dashboard":
         </div>
         """, unsafe_allow_html=True)
 
-    # ---------- ACADEMIC OVERVIEW ----------
+
+    # ACADEMIC OVERVIEW
+
     st.subheader("📊 Academic Overview")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -822,9 +855,12 @@ if page == "Dashboard":
             "📚"
         )
 
+
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # ---------- ACADEMIC PERFORMANCE INDICATORS ----------
+
+    # PERFORMANCE INDICATORS
+
     st.subheader("📈 Academic Performance Indicators")
 
     col1, col2, col3 = st.columns(3)
@@ -836,19 +872,29 @@ if page == "Dashboard":
     ]
 
     for col, (name, value, color) in zip(
-        [col1, col2, col3], indicators
+        [col1, col2, col3],
+        indicators
     ):
+
         with col:
+
             st.markdown(f"**{name}**")
-            st.progress(float(np.clip(value / 100, 0, 1)))
+
+            st.progress(
+                float(np.clip(value / 100, 0, 1))
+            )
+
             st.markdown(
                 f"<h3 style='color:{color};'>{value:.1f}%</h3>",
                 unsafe_allow_html=True
             )
 
+
     st.divider()
 
-    # ---------- STUDENT RISK INTELLIGENCE ----------
+
+    # RISK INTELLIGENCE
+
     st.subheader("🚨 Student Risk Intelligence")
 
     risk_data = pd.DataFrame({
@@ -861,8 +907,9 @@ if page == "Dashboard":
         ]
     })
 
-    # Light chart theme
+
     def apply_light_risk_chart_theme(fig, height=380):
+
         fig.update_layout(
             template="plotly_white",
             paper_bgcolor="#F7FAFF",
@@ -888,9 +935,12 @@ if page == "Dashboard":
 
         return fig
 
+
     col1, col2 = st.columns(2)
 
-    # ---------- RISK DISTRIBUTION DONUT CHART ----------
+
+    # RISK DISTRIBUTION DONUT
+
     with col1:
 
         st.markdown("**Risk Distribution**")
@@ -926,7 +976,9 @@ if page == "Dashboard":
             key="dashboard_risk_distribution"
         )
 
-    # ---------- RISK CATEGORY BAR CHART ----------
+
+    # RISK CATEGORY BAR CHART
+
     with col2:
 
         st.markdown("**Students by Risk Category**")
@@ -960,9 +1012,12 @@ if page == "Dashboard":
             key="dashboard_risk_category_bar"
         )
 
+
     st.divider()
 
-    # ---------- RISK CATEGORY SUMMARY ----------
+
+    # RISK SUMMARY
+
     st.subheader("📋 Risk Category Summary")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -1003,23 +1058,32 @@ if page == "Dashboard":
             "🔴"
         )
 
+
     if critical_count > 0:
+
         st.error(
             f"🚨 Immediate attention required for "
             f"{critical_count} critical-risk students."
         )
 
     elif high_count > 0:
+
         st.warning(
             f"⚠️ {high_count} high-risk students need monitoring."
         )
 
     else:
-        st.success("No high or critical risk students detected.")
+
+        st.success(
+            "No high or critical risk students detected."
+        )
+
 
     st.divider()
 
-    # ---------- PRIORITY STUDENTS ----------
+
+    # PRIORITY STUDENTS
+
     st.subheader("🚨 Students Requiring Immediate Attention")
 
     priority_students = students[
@@ -1048,11 +1112,17 @@ if page == "Dashboard":
         )
 
     else:
-        st.success("No priority students currently detected.")
+
+        st.success(
+            "No priority students currently detected."
+        )
+
 
     st.divider()
 
-    # ---------- TOP 5 ACADEMIC PERFORMERS ----------
+
+    # TOP FIVE PERFORMERS
+
     st.subheader("🏆 Top 5 Academic Performers")
 
     top_students = students.sort_values(
@@ -1081,13 +1151,16 @@ if page == "Dashboard":
 
 
 # =========================================================
-# 9. STUDENT MANAGEMENT SYSTEM
+# 12. STUDENT MANAGEMENT SYSTEM
 # =========================================================
 
 elif page == "Student Management":
 
     st.title("👨‍🎓 Student Management System")
-    st.caption("Register, update, search, manage, and explore student academic records.")
+
+    st.caption(
+        "Register, update, search, manage, and explore student academic records."
+    )
 
     tab1, tab2, tab3, tab4 = st.tabs([
         "📋 Student Records",
@@ -1096,7 +1169,9 @@ elif page == "Student Management":
         "🗑️ Delete Student"
     ])
 
-    # TAB 1: RECORDS, SEARCH & PROFILE
+
+    # TAB 1: STUDENT RECORDS
+
     with tab1:
 
         st.subheader("Student Records")
@@ -1104,9 +1179,14 @@ elif page == "Student Management":
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            search = st.text_input("Search Name or USN", key="management_search")
+
+            search = st.text_input(
+                "Search Name or USN",
+                key="management_search"
+            )
 
         with col2:
+
             risk_filter = st.selectbox(
                 "Risk Filter",
                 ["All", "Low", "Moderate", "High", "Critical"],
@@ -1114,42 +1194,73 @@ elif page == "Student Management":
             )
 
         with col3:
+
             semester_filter = st.selectbox(
                 "Semester",
-                ["All"] + sorted(students["Semester"].dropna().unique().tolist()),
+                ["All"] + sorted(
+                    students["Semester"].dropna().unique().tolist()
+                ),
                 key="management_semester"
             )
+
 
         filtered = students.copy()
 
         if search:
+
             filtered = filtered[
-                filtered["Student"].str.contains(search, case=False, na=False)
-                | filtered["Student ID"].str.contains(search, case=False, na=False)
+                filtered["Student"].str.contains(
+                    search,
+                    case=False,
+                    na=False
+                )
+                |
+                filtered["Student ID"].str.contains(
+                    search,
+                    case=False,
+                    na=False
+                )
             ]
 
         if risk_filter != "All":
-            filtered = filtered[filtered["Risk"] == risk_filter]
+
+            filtered = filtered[
+                filtered["Risk"] == risk_filter
+            ]
 
         if semester_filter != "All":
-            filtered = filtered[filtered["Semester"] == semester_filter]
+
+            filtered = filtered[
+                filtered["Semester"] == semester_filter
+            ]
+
 
         st.metric("Students Found", len(filtered))
 
         st.dataframe(
             filtered[[
-                "Student ID", "Student", "Department", "Semester",
-                "Attendance", "Marks", "Assignments", "Risk", "Risk Score"
+                "Student ID",
+                "Student",
+                "Department",
+                "Semester",
+                "Attendance",
+                "Marks",
+                "Assignments",
+                "Risk",
+                "Risk Score"
             ]],
             use_container_width=True,
             hide_index=True
         )
 
+
         st.divider()
+
         st.subheader("📄 Download Student Records")
 
         csv_data = filtered.drop(
-            columns=["Risk Score"], errors="ignore"
+            columns=["Risk Score"],
+            errors="ignore"
         ).to_csv(index=False).encode("utf-8")
 
         st.download_button(
@@ -1159,7 +1270,9 @@ elif page == "Student Management":
             mime="text/csv"
         )
 
+
         st.divider()
+
         st.subheader("🔎 Individual Student Profile")
 
         if not filtered.empty:
@@ -1170,23 +1283,48 @@ elif page == "Student Management":
                 key="profile_selection"
             )
 
-            profile = filtered[filtered["Student"] == chosen].iloc[0]
+            profile = filtered[
+                filtered["Student"] == chosen
+            ].iloc[0]
+
 
             col1, col2, col3, col4 = st.columns(4)
 
-            col1.metric("Attendance", f"{profile['Attendance']}%")
-            col2.metric("Marks", f"{profile['Marks']}%")
-            col3.metric("Assignments", f"{profile['Assignments']}%")
-            col4.metric("Risk Score", profile["Risk Score"])
+            col1.metric(
+                "Attendance",
+                f"{profile['Attendance']}%"
+            )
+
+            col2.metric(
+                "Marks",
+                f"{profile['Marks']}%"
+            )
+
+            col3.metric(
+                "Assignments",
+                f"{profile['Assignments']}%"
+            )
+
+            col4.metric(
+                "Risk Score",
+                profile["Risk Score"]
+            )
+
 
             st.markdown(f"### {profile['Student']}")
+
             st.write("**USN:**", profile["Student ID"])
             st.write("**Department:**", profile["Department"])
             st.write("**Semester:**", profile["Semester"])
             st.write("**Risk Level:**", profile["Risk"])
 
+
             profile_chart = pd.DataFrame({
-                "Metric": ["Attendance", "Marks", "Assignments"],
+                "Metric": [
+                    "Attendance",
+                    "Marks",
+                    "Assignments"
+                ],
                 "Value": [
                     profile["Attendance"],
                     profile["Marks"],
@@ -1201,51 +1339,101 @@ elif page == "Student Management":
                 color="Metric",
                 text_auto=".1f"
             )
-            fig.update_layout(yaxis_range=[0, 100])
+
+            fig.update_layout(
+                yaxis_range=[0, 100]
+            )
+
             apply_chart_theme(fig)
-            st.plotly_chart(fig, use_container_width=True)
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
 
         else:
-            st.info("No students match the selected filters.")
+
+            st.info(
+                "No students match the selected filters."
+            )
+
 
     # TAB 2: ADD STUDENT
+
     with tab2:
 
         st.subheader("➕ Register New Student")
 
         new_id = generate_student_id(students)
 
-        st.info(f"Automatically generated student USN: **{new_id}**")
+        st.info(
+            f"Automatically generated student USN: **{new_id}**"
+        )
 
         with st.form("add_student_form"):
 
             new_name = st.text_input("Student Name")
-            new_department = st.selectbox("Department", ["CSE"])
-            new_semester = st.selectbox("Semester", list(range(1, 9)), index=4)
+
+            new_department = st.selectbox(
+                "Department",
+                ["CSE"]
+            )
+
+            new_semester = st.selectbox(
+                "Semester",
+                list(range(1, 9)),
+                index=4
+            )
 
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                new_attendance = st.number_input("Attendance (%)", 0.0, 100.0, 75.0)
+
+                new_attendance = st.number_input(
+                    "Attendance (%)",
+                    0.0,
+                    100.0,
+                    75.0
+                )
 
             with col2:
-                new_marks = st.number_input("Marks (%)", 0.0, 100.0, 60.0)
+
+                new_marks = st.number_input(
+                    "Marks (%)",
+                    0.0,
+                    100.0,
+                    60.0
+                )
 
             with col3:
-                new_assignments = st.number_input("Assignments (%)", 0.0, 100.0, 60.0)
+
+                new_assignments = st.number_input(
+                    "Assignments (%)",
+                    0.0,
+                    100.0,
+                    60.0
+                )
+
 
             submitted = st.form_submit_button(
                 "➕ Register Student",
                 use_container_width=True
             )
 
+
             if submitted:
 
                 if not new_name.strip():
-                    st.error("Please enter the student's name.")
+
+                    st.error(
+                        "Please enter the student's name."
+                    )
 
                 elif new_id in students["Student ID"].values:
-                    st.error("This USN already exists.")
+
+                    st.error(
+                        "This USN already exists."
+                    )
 
                 else:
 
@@ -1259,13 +1447,22 @@ elif page == "Student Management":
                         "Assignments": new_assignments
                     }])
 
-                    updated = pd.concat([students, new_record], ignore_index=True)
+                    updated = pd.concat(
+                        [students, new_record],
+                        ignore_index=True
+                    )
+
                     save_student_data(updated)
 
-                    st.success(f"Student {new_name} registered successfully!")
+                    st.success(
+                        f"Student {new_name} registered successfully!"
+                    )
+
                     st.rerun()
 
+
     # TAB 3: EDIT STUDENT
+
     with tab3:
 
         st.subheader("✏️ Update Student Records")
@@ -1282,7 +1479,11 @@ elif page == "Student Management":
                 students["Student"] == edit_student_name
             ].iloc[0]
 
-            st.info(f"USN: {edit_record['Student ID']}")
+
+            st.info(
+                f"USN: {edit_record['Student ID']}"
+            )
+
 
             with st.form("edit_student_form"):
 
@@ -1303,9 +1504,11 @@ elif page == "Student Management":
                     index=int(edit_record["Semester"]) - 1
                 )
 
+
                 col1, col2, col3 = st.columns(3)
 
                 with col1:
+
                     edit_attendance = st.number_input(
                         "Attendance (%)",
                         0.0,
@@ -1314,6 +1517,7 @@ elif page == "Student Management":
                     )
 
                 with col2:
+
                     edit_marks = st.number_input(
                         "Marks (%)",
                         0.0,
@@ -1322,6 +1526,7 @@ elif page == "Student Management":
                     )
 
                 with col3:
+
                     edit_assignments = st.number_input(
                         "Assignments (%)",
                         0.0,
@@ -1329,19 +1534,25 @@ elif page == "Student Management":
                         float(edit_record["Assignments"])
                     )
 
+
                 save_changes = st.form_submit_button(
                     "💾 Save Changes",
                     use_container_width=True
                 )
 
+
                 if save_changes:
 
                     if not edit_name.strip():
-                        st.error("Student name cannot be empty.")
+
+                        st.error(
+                            "Student name cannot be empty."
+                        )
 
                     else:
 
                         updated = students.copy()
+
                         idx = updated.index[
                             updated["Student"] == edit_student_name
                         ][0]
@@ -1355,15 +1566,22 @@ elif page == "Student Management":
 
                         save_student_data(updated)
 
-                        st.success("Student records updated successfully!")
+                        st.success(
+                            "Student records updated successfully!"
+                        )
+
                         st.rerun()
 
+
     # TAB 4: DELETE STUDENT
+
     with tab4:
 
         st.subheader("🗑️ Remove Student Record")
 
-        st.warning("Deleting a student will remove their record from the dataset.")
+        st.warning(
+            "Deleting a student will remove their record from the dataset."
+        )
 
         if not students.empty:
 
@@ -1377,16 +1595,33 @@ elif page == "Student Management":
                 students["Student"] == delete_student_name
             ].iloc[0]
 
-            st.write("**USN:**", delete_record["Student ID"])
-            st.write("**Name:**", delete_record["Student"])
-            st.write("**Risk Level:**", delete_record["Risk"])
+
+            st.write(
+                "**USN:**",
+                delete_record["Student ID"]
+            )
+
+            st.write(
+                "**Name:**",
+                delete_record["Student"]
+            )
+
+            st.write(
+                "**Risk Level:**",
+                delete_record["Risk"]
+            )
+
 
             confirm_delete = st.checkbox(
                 "I confirm that I want to delete this student.",
                 key="delete_confirmation"
             )
 
-            if st.button("🗑️ Delete Student", disabled=not confirm_delete):
+
+            if st.button(
+                "🗑️ Delete Student",
+                disabled=not confirm_delete
+            ):
 
                 updated = students[
                     students["Student"] != delete_student_name
@@ -1394,12 +1629,15 @@ elif page == "Student Management":
 
                 save_student_data(updated)
 
-                st.success(f"{delete_student_name} was deleted.")
+                st.success(
+                    f"{delete_student_name} was deleted."
+                )
+
                 st.rerun()
 
 
 # =========================================================
-# 10. RISK PREDICTION CENTER
+# 13. RISK PREDICTION CENTER
 # =========================================================
 
 elif page == "Risk Prediction Center":
@@ -1414,7 +1652,7 @@ elif page == "Risk Prediction Center":
 
 
 # =========================================================
-# 11. EXPLAINABLE AI
+# 14. EXPLAINABLE AI
 # =========================================================
 
 elif page == "Explainable AI":
@@ -1429,7 +1667,7 @@ elif page == "Explainable AI":
 
 
 # =========================================================
-# 12. RISK FORECASTING
+# 15. RISK FORECASTING
 # =========================================================
 
 elif page == "Risk Forecasting":
@@ -1444,22 +1682,7 @@ elif page == "Risk Forecasting":
 
 
 # =========================================================
-# 13. ACADEMIC WHAT-IF SIMULATOR
-# =========================================================
-
-elif page == "What-If Simulator":
-
-    from what_if_simulator import render_what_if_simulator
-
-    render_what_if_simulator(
-        students,
-        apply_chart_theme,
-        risk_colors
-    )
-
-
-# =========================================================
-# 14. STUDENT RISK TREND ANALYZER
+# 16. STUDENT RISK TREND ANALYZER
 # =========================================================
 
 elif page == "Student Risk Trend Analyzer":
@@ -1474,7 +1697,7 @@ elif page == "Student Risk Trend Analyzer":
 
 
 # =========================================================
-# 15. SUBJECT-LEVEL INTELLIGENCE
+# 17. SUBJECT-LEVEL INTELLIGENCE
 # =========================================================
 
 elif page == "Subject-Level Intelligence":
@@ -1485,7 +1708,7 @@ elif page == "Subject-Level Intelligence":
 
 
 # =========================================================
-# 16. STUDENT CLUSTERING
+# 18. STUDENT CLUSTERING
 # =========================================================
 
 elif page == "Student Clustering":
@@ -1496,25 +1719,7 @@ elif page == "Student Clustering":
 
 
 # =========================================================
-# 16A. AI ANOMALY DETECTION
-# =========================================================
-
-elif page == "Anomaly Detection":
-
-    render_anomaly_detection(students)
-
-
-# =========================================================
-# 16B. FACULTY / MENTOR DASHBOARD
-# =========================================================
-
-elif page == "Faculty / Mentor Dashboard":
-
-    render_faculty_dashboard(students)
-
-
-# =========================================================
-# 16C. INTERVENTION EFFECTIVENESS ANALYZER
+# 19. INTERVENTION EFFECTIVENESS ANALYZER
 # =========================================================
 
 elif page == "Intervention Effectiveness Analyzer":
@@ -1523,101 +1728,61 @@ elif page == "Intervention Effectiveness Analyzer":
 
 
 # =========================================================
-# 16D. ACADEMIC REPORT GENERATOR
-# =========================================================
-
-elif page == "Academic Report Generator":
-
-    render_academic_report_generator(students)
-
-
-# =========================================================
-# 17. RISK ANALYTICS
-# =========================================================
-
-elif page == "Risk Analytics":
-
-    st.title("📊 Academic Risk Analytics")
-    st.caption("Explore academic indicators and risk patterns.")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric("Average Attendance", f"{average_attendance:.1f}%")
-    col2.metric("Average Marks", f"{average_marks:.1f}%")
-    col3.metric("Average Assignments", f"{average_assignments:.1f}%")
-
-    st.divider()
-    st.subheader("Risk Score Distribution")
-
-    fig = px.histogram(
-        students,
-        x="Risk Score",
-        color="Risk",
-        nbins=10,
-        color_discrete_map=risk_colors
-    )
-    apply_chart_theme(fig)
-    st.plotly_chart(fig, use_container_width=True)
-
-    st.subheader("Academic Performance Distribution")
-
-    performance_data = students[
-        ["Student", "Attendance", "Marks", "Assignments"]
-    ].melt(
-        id_vars="Student",
-        var_name="Metric",
-        value_name="Value"
-    )
-
-    fig = px.box(
-        performance_data,
-        x="Metric",
-        y="Value",
-        color="Metric"
-    )
-    apply_chart_theme(fig)
-    st.plotly_chart(fig, use_container_width=True)
-
-    st.subheader("Risk-Level Academic Comparison")
-
-    risk_analysis = students.groupby("Risk")[
-        ["Attendance", "Marks", "Assignments"]
-    ].mean().reindex(risk_order)
-
-    st.dataframe(risk_analysis.round(2), use_container_width=True)
-
-
-# =========================================================
-# 17. SMART EARLY WARNING CENTER
+# 20. EARLY WARNING CENTER
 # =========================================================
 
 elif page == "Early Warning Center":
 
     render_early_warning(students)
 
+
+# =========================================================
+# 21. PERSONALIZED RECOVERY PLANNER
+# =========================================================
+
 elif page == "Personalized Recovery Planner":
 
     render_recovery_planner(students)
+
+
+# =========================================================
+# 22. RECOVERY SUCCESS TRACKER
+# =========================================================
+
 elif page == "Recovery Success Tracker":
+
     render_recovery_success_tracker(students)
 
 
 # =========================================================
-# 18. RECOVERY PLANS
+# 23. RECOVERY PLANS
 # =========================================================
 
 elif page == "Recovery Plans":
 
     st.title("🛠️ Student Recovery Plans")
-    st.caption("Personalized academic support and mentor follow-up.")
+
+    st.caption(
+        "Personalized academic support and mentor follow-up."
+    )
 
     recovery_students = students[
-        students["Risk"].isin(["High", "Critical", "Moderate"])
-    ].sort_values("Risk Score", ascending=False)
+        students["Risk"].isin([
+            "High",
+            "Critical",
+            "Moderate"
+        ])
+    ].sort_values(
+        "Risk Score",
+        ascending=False
+    )
+
 
     if recovery_students.empty:
 
-        st.success("No students currently require recovery plans.")
+        st.success(
+            "No students currently require recovery plans."
+        )
 
     else:
 
@@ -1630,37 +1795,66 @@ elif page == "Recovery Plans":
             recovery_students["Student"] == selected_student
         ].iloc[0]
 
+
         st.divider()
+
         st.subheader("Student Overview")
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Attendance", f"{student['Attendance']}%")
-        col2.metric("Marks", f"{student['Marks']}%")
-        col3.metric("Assignments", f"{student['Assignments']}%")
-        col4.metric("Risk Level", student["Risk"])
+        col1.metric(
+            "Attendance",
+            f"{student['Attendance']}%"
+        )
+
+        col2.metric(
+            "Marks",
+            f"{student['Marks']}%"
+        )
+
+        col3.metric(
+            "Assignments",
+            f"{student['Assignments']}%"
+        )
+
+        col4.metric(
+            "Risk Level",
+            student["Risk"]
+        )
+
 
         st.subheader("🎯 Recommended Actions")
 
+
         if student["Attendance"] < 75:
+
             st.warning("Attendance Improvement Plan")
+
             st.write("- Attend upcoming classes regularly.")
             st.write("- Meet the mentor weekly.")
             st.write("- Review attendance every week.")
 
+
         if student["Marks"] < 75:
+
             st.warning("Academic Improvement Plan")
+
             st.write("- Create a subject-wise study timetable.")
             st.write("- Attend remedial sessions.")
             st.write("- Practice previous examination questions.")
 
+
         if student["Assignments"] < 75:
+
             st.warning("Assignment Improvement Plan")
+
             st.write("- Complete pending assignments.")
             st.write("- Submit work on time.")
             st.write("- Review faculty feedback.")
 
+
         st.divider()
+
         st.subheader("✅ Mentor Follow-up Checklist")
 
         st.checkbox("Student contacted")
@@ -1670,11 +1864,13 @@ elif page == "Recovery Plans":
         st.checkbox("Academic progress reviewed")
         st.checkbox("Follow-up scheduled")
 
-        st.info("Recommended actions should be reviewed by faculty or mentors.")
+        st.info(
+            "Recommended actions should be reviewed by faculty or mentors."
+        )
 
 
 # =========================================================
-# 18A. AI RECOVERY PATHWAY
+# 24. AI RECOVERY PATHWAY
 # =========================================================
 
 elif page == "AI Recovery Pathway":
@@ -1683,8 +1879,27 @@ elif page == "AI Recovery Pathway":
 
 
 # =========================================================
-# 19. DATABASE MANAGEMENT
+# 25. ACADEMIC REPORT GENERATOR
 # =========================================================
+
+elif page == "Academic Report Generator":
+
+    render_academic_report_generator(students)
+
+
+# =========================================================
+# 26. OTHER EXISTING MODULE HANDLERS
+# =========================================================
+
+elif page == "Anomaly Detection":
+
+    render_anomaly_detection(students)
+
+
+elif page == "Faculty / Mentor Dashboard":
+
+    render_faculty_dashboard(students)
+
 
 elif page == "Database Management":
 
@@ -1692,7 +1907,103 @@ elif page == "Database Management":
 
 
 # =========================================================
-# 20. ABOUT PROJECT
+# 27. RISK ANALYTICS
+# =========================================================
+
+elif page == "Risk Analytics":
+
+    st.title("📊 Academic Risk Analytics")
+
+    st.caption(
+        "Explore academic indicators and risk patterns."
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Average Attendance",
+        f"{average_attendance:.1f}%"
+    )
+
+    col2.metric(
+        "Average Marks",
+        f"{average_marks:.1f}%"
+    )
+
+    col3.metric(
+        "Average Assignments",
+        f"{average_assignments:.1f}%"
+    )
+
+
+    st.divider()
+
+    st.subheader("Risk Score Distribution")
+
+    fig = px.histogram(
+        students,
+        x="Risk Score",
+        color="Risk",
+        nbins=10,
+        color_discrete_map=risk_colors
+    )
+
+    apply_chart_theme(fig)
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+    st.subheader("Academic Performance Distribution")
+
+    performance_data = students[
+        [
+            "Student",
+            "Attendance",
+            "Marks",
+            "Assignments"
+        ]
+    ].melt(
+        id_vars="Student",
+        var_name="Metric",
+        value_name="Value"
+    )
+
+    fig = px.box(
+        performance_data,
+        x="Metric",
+        y="Value",
+        color="Metric"
+    )
+
+    apply_chart_theme(fig)
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
+
+
+    st.subheader("Risk-Level Academic Comparison")
+
+    risk_analysis = students.groupby("Risk")[
+        [
+            "Attendance",
+            "Marks",
+            "Assignments"
+        ]
+    ].mean().reindex(risk_order)
+
+    st.dataframe(
+        risk_analysis.round(2),
+        use_container_width=True
+    )
+
+
+# =========================================================
+# 28. ABOUT PROJECT
 # =========================================================
 
 elif page == "About Project":
@@ -1714,8 +2025,7 @@ elif page == "About Project":
     - Risk classification and scoring
     - Machine learning risk prediction
     - Explainable AI risk analysis
-    - Risk forecasting simulation
-    - Academic What-If Simulator
+    - Risk forecasting
     - Student Risk Trend Analyzer
     - Subject-Level Intelligence
     - Student Clustering (K-Means)
@@ -1729,7 +2039,7 @@ elif page == "About Project":
     - Smart Early Warning Engine
     - Recovery plans
     - CSV data export
-    - Solid navy-blue interface theme
+    - Navy-blue interface theme
 
     ### Academic Indicators
 
@@ -1740,8 +2050,11 @@ elif page == "About Project":
     ### Risk Categories
 
     🟢 Low Risk
+
     🟡 Moderate Risk
+
     🟠 High Risk
+
     🔴 Critical Risk
 
     ### Technology Stack
@@ -1755,11 +2068,9 @@ elif page == "About Project":
 
     ### Advanced AI Features
 
-    - Faculty / Mentor Dashboard
     - Machine learning risk prediction
     - Explainable AI
     - Risk forecasting
-    - Academic What-If Simulator
     - Student Risk Trend Analyzer
     - Subject-Level Intelligence
     - Student clustering
@@ -1767,8 +2078,7 @@ elif page == "About Project":
     - AI recovery pathway
     - Intervention effectiveness analysis
     - Academic report generation
-    - SQLite database management and intervention storage
-    - Database integration
+    - SQLite database management
     - Role-based login
     - Automated reports
     - Personalized recovery pathways
@@ -1781,4 +2091,3 @@ elif page == "About Project":
         "The machine learning module is trained using synthetic academic data "
         "and is intended for demonstration and experimentation."
     )
-

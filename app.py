@@ -208,25 +208,36 @@ st.markdown(f"""
 
 /* DROPDOWN ARROW */
 
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+[data-testid="stSidebar"] [data-baseweb="select"] {
+    background-color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #FFFFFF !important;
+    border: 1px solid #D7E0EA !important;
+}
+
+/* Force dropdown arrow to be visible */
+[data-testid="stSidebar"] [data-baseweb="select"] svg {
     color: #0B1F3A !important;
     fill: #0B1F3A !important;
     opacity: 1 !important;
     visibility: visible !important;
     display: block !important;
-    width: 20px !important;
-    height: 20px !important;
-}}
+}
 
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{
-    background-color: #FFFFFF !important;
-}}
-
-[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
+/* Force arrow shape to navy */
+[data-testid="stSidebar"] [data-baseweb="select"] svg path {
     fill: #0B1F3A !important;
-}}
+    stroke: #0B1F3A !important;
+    opacity: 1 !important;
+}
 
-
+/* Keep dropdown text navy */
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+    color: #0B1F3A !important;
+    -webkit-text-fill-color: #0B1F3A !important;
+}
 
 /* DROPDOWN SEPARATOR */
 

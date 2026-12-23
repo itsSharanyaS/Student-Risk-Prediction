@@ -279,49 +279,49 @@ def render_login():
     # LEFT SIDE - PROJECT BRANDING
     # =================================================
 
+    
     with left:
 
         st.markdown("""
-        <div class="brand-panel">
+<div class="brand-panel">
+<div class="cap-icon">🎓</div>
 
-            <div class="cap-icon">🎓</div>
+<div class="brand-title">
+Student Risk<br>
+Prediction System
+</div>
 
-            <div class="brand-title">
-                Student Risk<br>
-                Prediction System
-            </div>
+<div class="brand-subtitle">
+AI-Powered Academic Intelligence Platform
+</div>
 
-            <div class="brand-subtitle">
-                AI-Powered Academic Intelligence Platform
-            </div>
+<div class="gold-line"></div>
 
-            <div class="gold-line"></div>
+<div class="brand-tagline">
+Predict&nbsp; • &nbsp;Prevent&nbsp; • &nbsp;Support
+</div>
 
-            <div class="brand-tagline">
-                Predict&nbsp; • &nbsp;Prevent&nbsp; • &nbsp;Support
-            </div>
+<div class="feature-row">
 
-            <div class="feature-row">
+<div class="feature">
+<span class="feature-icon">📈</span>
+Risk<br>Prediction
+</div>
 
-                <div class="feature">
-                    <span class="feature-icon">📈</span>
-                    Risk<br>Prediction
-                </div>
+<div class="feature">
+<span class="feature-icon">🛡️</span>
+Early<br>Warning
+</div>
 
-                <div class="feature">
-                    <span class="feature-icon">🛡️</span>
-                    Early<br>Warning
-                </div>
+<div class="feature">
+<span class="feature-icon">📊</span>
+Academic<br>Analytics
+</div>
 
-                <div class="feature">
-                    <span class="feature-icon">📊</span>
-                    Academic<br>Analytics
-                </div>
+</div>
+</div>
+""", unsafe_allow_html=True)
 
-            </div>
-
-        </div>
-        """, unsafe_allow_html=True)
 
 
     # =================================================

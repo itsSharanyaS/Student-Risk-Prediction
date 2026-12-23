@@ -81,13 +81,15 @@ chart_template = "plotly_dark" if is_dark else "plotly_white"
 # 4. GLOBAL APPLICATION CSS
 # =========================================================
 
+
+# =========================================================
+# 4. GLOBAL APPLICATION CSS
+# =========================================================
+
 st.markdown(f"""
 <style>
 
-/* =========================================
-   MAIN PAGE THEME
-========================================= */
-
+/* MAIN PAGE */
 .stApp,
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"],
@@ -111,26 +113,28 @@ st.markdown(f"""
     color: {text_color} !important;
 }}
 
-
-/* =========================================
-   NAVY SIDEBAR
-========================================= */
-
+/* NAVY SIDEBAR */
 [data-testid="stSidebar"],
 [data-testid="stSidebar"] > div {{
     background: {NAVY} !important;
     border-right: 1px solid {NAVY} !important;
 }}
 
-[data-testid="stSidebar"] * {{
+/* SIDEBAR TEXT */
+[data-testid="stSidebar"] {{
     color: {WHITE} !important;
 }}
 
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] {{
+    color: {WHITE} !important;
+}}
 
-/* =========================================
-   SIDEBAR NAVIGATION
-========================================= */
-
+/* SIDEBAR RADIO */
 [data-testid="stSidebar"] [role="radiogroup"] {{
     display: flex !important;
     flex-direction: column !important;
@@ -142,17 +146,12 @@ st.markdown(f"""
     border-radius: 6px !important;
 }}
 
-
-/* =========================================
-   METRICS AND DATA CONTAINERS
-========================================= */
-
+/* METRICS */
 [data-testid="stMetric"] {{
     background: {card_color} !important;
     border: 1px solid {border_color} !important;
     padding: 16px 18px !important;
     border-radius: 10px !important;
-    box-shadow: none !important;
 }}
 
 [data-testid="stMetricLabel"],
@@ -161,6 +160,7 @@ st.markdown(f"""
     color: {text_color} !important;
 }}
 
+/* DATA TABLES */
 [data-testid="stDataFrame"],
 [data-testid="stTable"] {{
     border: 1px solid {border_color} !important;
@@ -168,11 +168,7 @@ st.markdown(f"""
     background: {card_color} !important;
 }}
 
-
-/* =========================================
-   MAIN PAGE INPUTS
-========================================= */
-
+/* MAIN PAGE INPUTS */
 [data-testid="stMain"] input,
 [data-testid="stMain"] textarea,
 [data-testid="stMain"] select,
@@ -188,33 +184,47 @@ st.markdown(f"""
     opacity: 1 !important;
 }}
 
-
-/* =========================================
-   SIDEBAR DROPDOWN BOX
-========================================= */
-
+/* SIDEBAR DROPDOWN BOX */
 [data-testid="stSidebar"] [data-baseweb="select"] > div {{
     background: #FFFFFF !important;
     border: 1px solid #D7E0EA !important;
     border-radius: 9px !important;
+    min-height: 38px !important;
 }}
 
-
-/* =========================================
-   DROPDOWN SELECTED TEXT
-========================================= */
-
+/* DROPDOWN SELECTED TEXT */
 [data-testid="stSidebar"] [data-baseweb="select"] span,
 [data-testid="stSidebar"] [data-baseweb="select"] input {{
     color: #0B1F3A !important;
     -webkit-text-fill-color: #0B1F3A !important;
 }}
 
+/* DROPDOWN ARROW - DARK NAVY */
+[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+    color: #0B1F3A !important;
+    fill: #0B1F3A !important;
+    stroke: #0B1F3A !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    filter: none !important;
+    width: 20px !important;
+    height: 20px !important;
+}}
 
-/* =========================================
-   DROPDOWN OPTIONS
-========================================= */
+[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
+    fill: #0B1F3A !important;
+    stroke: #0B1F3A !important;
+    opacity: 1 !important;
+}}
 
+[data-testid="stSidebar"] [data-baseweb="select"] svg * {{
+    color: #0B1F3A !important;
+    fill: #0B1F3A !important;
+    stroke: #0B1F3A !important;
+}}
+
+/* DROPDOWN OPTIONS */
 [data-baseweb="popover"],
 [data-baseweb="menu"],
 [data-baseweb="popover"] > div,
@@ -237,22 +247,13 @@ st.markdown(f"""
     -webkit-text-fill-color: #0B1F3A !important;
 }}
 
-
-/* =========================================
-   DROPDOWN HOVER
-========================================= */
-
 [data-baseweb="popover"] [role="option"]:hover,
 [role="listbox"] [role="option"]:hover {{
     background: #EAF2FF !important;
     color: #0B1F3A !important;
 }}
 
-
-/* =========================================
-   SIDEBAR INPUTS
-========================================= */
-
+/* SIDEBAR INPUTS */
 [data-testid="stSidebar"] input,
 [data-testid="stSidebar"] textarea {{
     background: #FFFFFF !important;
@@ -260,11 +261,7 @@ st.markdown(f"""
     border: 1px solid #D7E0EA !important;
 }}
 
-
-/* =========================================
-   BUTTONS
-========================================= */
-
+/* BUTTONS */
 .stButton button,
 [data-testid="stDownloadButton"] button {{
     background: {NAVY} !important;
@@ -279,62 +276,20 @@ st.markdown(f"""
     color: {WHITE} !important;
 }}
 
-
-/* =========================================
-   DIVIDERS
-========================================= */
-
+/* DIVIDERS */
 hr {{
     border-color: {border_color} !important;
 }}
 
-
-/* =========================================
-   SIDEBAR CONTROLS
-========================================= */
-
+/* SIDEBAR CONTROLS */
 [data-testid="stSidebarCollapseButton"],
 [data-testid="collapsedControl"] {{
     display: none !important;
 }}
 
-
-/* =========================================
-   FINAL DROPDOWN ARROW FIX
-========================================= */
-
-/* Keep dropdown white */
-[data-testid="stSidebar"] [data-baseweb="select"] > div {{
-    background-color: #FFFFFF !important;
-}}
-
-/* Keep arrow container visible */
-[data-testid="stSidebar"] [data-baseweb="select"] svg {{
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    filter: brightness(0) saturate(100%) !important;
-    width: 20px !important;
-    height: 20px !important;
-}}
-
-/* Force dark arrow shape */
-[data-testid="stSidebar"] [data-baseweb="select"] svg path {{
-    fill: #0B1F3A !important;
-    stroke: #0B1F3A !important;
-    opacity: 1 !important;
-}}
-
-/* Arrow icon container */
-[data-testid="stSidebar"] [data-baseweb="select"] [data-baseweb="select-arrow"] {{
-    opacity: 1 !important;
-    visibility: visible !important;
-    display: flex !important;
-}}
-
-
 </style>
 """, unsafe_allow_html=True)
+
 
 
 # =========================================================

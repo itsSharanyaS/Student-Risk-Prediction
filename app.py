@@ -305,72 +305,155 @@ average_assignments = students["Assignments"].mean()
 # 7. CLEAN SIDEBAR: THEME, 9 MODULES, LOGOUT
 # =========================================================
 
+st.sidebar.markdown("## 🎓 Student Risk Prediction")
+
+# Theme selection
+st.sidebar.markdown("### Appearance")
+
+st.sidebar.radio(
+    "Select Theme",
+    ["Light", "Dark"],
+    horizontal=True,
+    key="app_theme",
+    label_visibility="collapsed"
+)
+
+st.sidebar.divider()
+
+# Main navigation
 MAIN_MODULES = [
-    "Smart Dashboard", "Student Management", "Risk Prediction Center",
-    "Explainable AI", "Early Warning Center", "Recovery Planner",
-    "Recovery Success Tracker", "Advanced Analytics", "Reports"
+    "Smart Dashboard",
+    "Student Management",
+    "AI Risk Prediction",
+    "Early Warning & Recovery",
+    "Advanced Analytics",
+    "Reports"
 ]
 
-st.sidebar.markdown("### Appearance")
-st.sidebar.radio("Theme", ["Light", "Dark"], horizontal=True, key="app_theme", label_visibility="collapsed")
-st.sidebar.divider()
-st.sidebar.markdown("### Dashboard Features")
-module_icons = {
-    "Smart Dashboard": "▦", "Student Management": "♙", "Risk Prediction Center": "◎",
-    "Explainable AI": "◈", "Early Warning Center": "⚑", "Recovery Planner": "↗",
-    "Recovery Success Tracker": "✓", "Advanced Analytics": "⌁", "Reports": "▤"
-}
-module_labels = [f"{module_icons[m]}  {m}" for m in MAIN_MODULES]
-label_to_module = dict(zip(module_labels, MAIN_MODULES))
-if "sidebar_page" not in st.session_state or st.session_state.sidebar_page not in MAIN_MODULES:
-    st.session_state.sidebar_page = "Smart Dashboard"
-selected_label = st.sidebar.radio(
-    "Choose module", module_labels,
-    index=MAIN_MODULES.index(st.session_state.sidebar_page),
-    key="main_module_nav", label_visibility="collapsed"
+selected_module = st.sidebar.selectbox(
+    "Choose a Module",
+    MAIN_MODULES,
+    key="main_module_nav_v2"
 )
-selected_module = label_to_module[selected_label]
-st.session_state.sidebar_page = selected_module
-st.session_state.current_page = selected_module
 
 st.sidebar.divider()
-if st.sidebar.button("Logout", use_container_width=True):
+
+# Map the selected main module to the existing page handlers
+if selected_module == "Smart Dashboard":
+
+    page = "Dashboard"
+
+elif selected_module == "Student Management":
+
+    page = "Student Management"
+
+elif selected_module == "AI Risk Prediction":
+
+    st.sidebar.markdown("### AI Risk Prediction")
+
+    page = st.sidebar.selectbox(
+        "Choose Feature",
+        [
+            "Risk Prediction Center",
+            "Explainable AI"
+        ],
+        key="ai_risk_submenu"
+    )
+
+elif selected_module == "Early Warning & Recovery":
+
+    st.sidebar.markdown("### Early Warning & Recovery")
+
+    page = st.sidebar.selectbox(
+        "Choose Feature",
+        [
+            "Early Warning Center",
+            "Personalized Recovery Planner",
+            "Recovery Plans",
+            "AI Recovery Pathway",
+            "Recovery Success Tracker",
+            "Intervention Effectiveness Analyzer"
+        ],
+        key="recovery_submenu"
+    )
+
+elif selected_module == "Advanced Analytics":
+
+    st.sidebar.markdown("### Advanced Analytics")
+
+    page = st.sidebar.selectbox(
+        "Choose Feature",
+        [
+            "Student Risk Trend Analyzer",
+            "Subject-Level Intelligence",
+            "Student Clustering",
+            "Risk Forecasting"
+        ],
+        key="analytics_submenu"
+    )
+
+elif selected_module == "Reports":
+
+    page = "Academic Report Generator"
+
+# Logout
+st.sidebar.divider()
+
+if st.sidebar.button("🚪 Logout", use_container_width=True):
+
     st.session_state._post_login_landing_set = False
-    st.session_state.pop("sidebar_page", None)
-    st.session_state.pop("main_module_nav", None)
+
+    for key in [
+        "sidebar_page",
+        "main_module_nav",
+        "main_module_nav_v2",
+        "ai_risk_submenu",
+        "recovery_submenu",
+        "analytics_submenu"
+    ]:
+        st.session_state.pop(key, None)
+
     logout_user()
     st.rerun()
 
-# Map the nine primary modules to the existing page handlers, preserving the app's logic.
-page = selected_module
-if page == "Smart Dashboard":
-    page = "Dashboard"
-elif page == "Recovery Planner":
-    page = st.selectbox("Recovery workspace", [
-        "Personalized Recovery Planner", "Recovery Plans", "AI Recovery Pathway"
-    ], key="recovery_workspace")
-elif page == "Advanced Analytics":
-    page = st.selectbox("Analytics workspace", [
-        "Risk Analytics", "Risk Forecasting", "What-If Simulator",
-        "Student Risk Trend Analyzer", "Subject-Level Intelligence",
-        "Student Clustering", "Anomaly Detection", "Faculty / Mentor Dashboard",
-        "Intervention Effectiveness Analyzer"
-    ], key="analytics_workspace")
-elif page == "Reports":
-    page = "Academic Report Generator"
+st.sidebar.divider()
+st.sidebar.caption("Student Risk Prediction")
+st.sidebar.caption("Academic Intelligence Platform")
+
+
+# =========================================================
+# 7A. AVAILABLE PAGE ROUTES
+# =========================================================
 
 available_pages = [
-    "Dashboard", "Student Management", "Risk Prediction Center", "Explainable AI",
-    "Early Warning Center", "Personalized Recovery Planner", "Recovery Plans",
-    "AI Recovery Pathway", "Recovery Success Tracker", "Risk Analytics",
-    "Risk Forecasting", "What-If Simulator", "Student Risk Trend Analyzer",
-    "Subject-Level Intelligence", "Student Clustering", "Anomaly Detection",
-    "Faculty / Mentor Dashboard", "Intervention Effectiveness Analyzer",
+    "Dashboard",
+    "Student Management",
+
+    # AI Risk Prediction
+    "Risk Prediction Center",
+    "Explainable AI",
+
+    # Early Warning & Recovery
+    "Early Warning Center",
+    "Personalized Recovery Planner",
+    "Recovery Plans",
+    "AI Recovery Pathway",
+    "Recovery Success Tracker",
+    "Intervention Effectiveness Analyzer",
+
+    # Advanced Analytics - only 4 features
+    "Student Risk Trend Analyzer",
+    "Subject-Level Intelligence",
+    "Student Clustering",
+    "Risk Forecasting",
+
+    # Reports
     "Academic Report Generator"
 ]
 
 
 def apply_chart_theme(fig, height=400):
+
     fig.update_layout(
         template=chart_template,
         paper_bgcolor=bg_color,
@@ -379,11 +462,13 @@ def apply_chart_theme(fig, height=400):
         height=height,
         margin=dict(l=30, r=20, t=60, b=40)
     )
+
     return fig
 
 
-# Defensive role/page access check before rendering any page route.
+# Check selected page
 if page not in available_pages:
+
     st.error("This workspace is not available.")
     st.stop()
 

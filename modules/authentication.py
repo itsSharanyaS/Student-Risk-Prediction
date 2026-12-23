@@ -1,47 +1,26 @@
+
 import streamlit as st
-import hashlib
 import hmac
-import textwrap
 
 
 # =====================================================
-# AUTHENTICATION CONFIGURATION
+# USER AUTHENTICATION
 # =====================================================
 
 USERS = {
-    "admin": {"password": "Admin@123", "role": "Admin"},
-    "faculty": {"password": "Faculty@123", "role": "Faculty"},
-    "mentor": {"password": "Mentor@123", "role": "Mentor"},
+    "admin": {
+        "password": "Admin@123",
+        "role": "Admin"
+    },
+    "faculty": {
+        "password": "Faculty@123",
+        "role": "Faculty"
+    },
+    "mentor": {
+        "password": "Mentor@123",
+        "role": "Mentor"
+    }
 }
-
-
-# =====================================================
-# HTML RENDERING HELPER
-# =====================================================
-
-def render_html(html):
-    """Remove Python indentation before rendering HTML in Streamlit."""
-    st.markdown(textwrap.dedent(html).strip(), unsafe_allow_html=True)
-
-
-# =====================================================
-# PASSWORD HASHING
-# =====================================================
-
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
-
-
-# =====================================================
-# LOGIN VALIDATION
-# =====================================================
-
-def login_user(username, password):
-    if username not in USERS:
-        return False
-
-    stored_password = USERS[username]["password"]
-    return hmac.compare_digest(password, stored_password)
 
 
 # =====================================================
@@ -49,157 +28,431 @@ def login_user(username, password):
 # =====================================================
 
 def render_login():
-    render_html("""
-        <style>
-        .stApp { background: #F3F6FB; }
-        [data-testid="stHeader"] { background: transparent; }
-        [data-testid="stMainBlockContainer"] {
-            max-width: 1200px;
-            padding-top: 3rem;
-        }
-        .login-left {
-            background: linear-gradient(145deg, #102A56, #1D5796);
-            padding: 45px 32px;
-            border-radius: 18px;
-            min-height: 520px;
-            color: white;
-        }
-        .login-left h1 {
-            color: white !important;
-            font-size: 32px;
-            font-weight: 750;
-            line-height: 1.3;
-        }
-        .login-left p {
-            color: #DCE8F8 !important;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-        .feature-item {
-            color: white;
-            font-size: 14px;
-            margin-top: 22px;
-            line-height: 1.6;
-        }
-        .feature-icon {
-            color: #91C9FF;
-            font-size: 20px;
-            margin-right: 8px;
-        }
-        .login-heading {
-            text-align: center;
-            padding: 20px 0;
-        }
-        .login-heading h2 {
-            color: #17345F !important;
-            font-size: 29px;
-            font-weight: 700;
-        }
-        .login-heading p { color: #718096 !important; font-size: 14px; }
-        .stTextInput label { color: #263B59 !important; font-weight: 600 !important; }
-        .stTextInput input {
-            border-radius: 8px !important;
-            border: 1px solid #D6DFEB !important;
-            background-color: white !important;
-            color: #172B4D !important;
-        }
-        [data-testid="stForm"] {
-            background-color: white;
-            padding: 22px;
-            border-radius: 14px;
-            border: 1px solid #E1E8F0;
-        }
-        [data-testid="stFormSubmitButton"] button {
-            background-color: #1769AA !important;
-            color: white !important;
-            border: none !important;
-            border-radius: 8px !important;
-            height: 45px !important;
-            font-weight: 600 !important;
-        }
-        [data-testid="stFormSubmitButton"] button:hover { background-color: #0F4F87 !important; }
-        .login-footer {
-            text-align: center;
-            color: #8995A5;
-            font-size: 12px;
-            margin-top: 25px;
-        }
-        </style>
-    """)
 
-    left_col, right_col = st.columns([1.1, 0.9], gap="large", vertical_alignment="center")
+    st.markdown("""
+    <style>
 
-    with left_col:
-        render_html("""
-            <div class="login-left">
-                <div style="font-size:42px; margin-bottom:20px;"></div>
-                <h1>Student Risk<br>Prediction System</h1>
-                <p><b>Smarter Insights. Better Student Outcomes.</b></p>
-                <p>
-                    An academic intelligence platform designed
-                    to identify students at academic risk,
-                    monitor performance and support early intervention.
-                </p>
-                <div class="feature-item">
-                    <span class="feature-icon">◈</span>
-                    <b>Predict Student Risk</b><br>
-                    Identify students who may need academic support.
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">◈</span>
-                    <b>Track Performance</b><br>
-                    Monitor academic progress through data insights.
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">◈</span>
-                    <b>Smart Recommendations</b><br>
-                    Support better academic decisions and interventions.
-                </div>
+    /* HIDE DEFAULT STREAMLIT ELEMENTS */
+
+    #MainMenu,
+    footer,
+    header {
+        visibility: hidden;
+    }
+
+    [data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(circle at 80% 10%, #16477d 0%, transparent 35%),
+            linear-gradient(125deg, #061b3b 0%, #092d59 55%, #0b3970 100%);
+    }
+
+    [data-testid="stHeader"] {
+        background: transparent;
+    }
+
+    .block-container {
+        max-width: 1120px;
+        padding-top: 4rem;
+        padding-bottom: 2rem;
+    }
+
+
+    /* LEFT BRANDING PANEL */
+
+    .brand-panel {
+        color: white;
+        padding: 30px 12px 15px 12px;
+        text-align: center;
+    }
+
+    .cap-icon {
+        font-size: 75px;
+        line-height: 1.2;
+        margin-bottom: 18px;
+    }
+
+    .brand-title {
+        color: #ffffff;
+        font-size: 35px;
+        font-weight: 750;
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+    }
+
+    .brand-subtitle {
+        color: #e2ecfa;
+        font-size: 15px;
+        margin-bottom: 24px;
+    }
+
+    .gold-line {
+        width: 65px;
+        height: 2px;
+        background: #e9bd62;
+        margin: 0 auto 24px auto;
+    }
+
+    .brand-tagline {
+        color: #d5e4fa;
+        font-size: 14px;
+        font-style: italic;
+        letter-spacing: 0.5px;
+        margin-bottom: 48px;
+    }
+
+    .feature-row {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        margin-top: 10px;
+    }
+
+    .feature {
+        width: 33.33%;
+        color: #edf5ff;
+        font-size: 12px;
+        line-height: 1.5;
+        padding: 8px 5px;
+        border-right: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .feature:last-child {
+        border-right: none;
+    }
+
+    .feature-icon {
+        font-size: 24px;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+
+    /* WHITE LOGIN CARD */
+
+    .st-key-login_card {
+        background: #ffffff;
+        border-radius: 19px;
+        padding: 28px 28px 24px 28px;
+        box-shadow: 0 18px 50px rgba(0,0,0,0.25);
+        min-height: 475px;
+    }
+
+    .login-heading {
+        color: #092650;
+        font-size: 27px;
+        font-weight: 750;
+        text-align: center;
+        margin-top: 2px;
+        margin-bottom: 5px;
+    }
+
+    .login-subheading {
+        color: #60718a;
+        text-align: center;
+        font-size: 12px;
+        margin-bottom: 24px;
+    }
+
+
+    /* INPUT FIELDS */
+
+    .st-key-login_card label {
+        color: #243c5c !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+    }
+
+    .st-key-login_card input {
+        background: #fbfcff !important;
+        border: 1px solid #dce4ef !important;
+        border-radius: 9px !important;
+        color: #18345b !important;
+        min-height: 43px;
+    }
+
+    .st-key-login_card input:focus {
+        border-color: #245b9d !important;
+        box-shadow: 0 0 0 1px #245b9d !important;
+    }
+
+
+    /* CHECKBOX */
+
+    .st-key-login_card [data-testid="stCheckbox"] label {
+        color: #40536d !important;
+        font-size: 12px !important;
+    }
+
+
+    /* LOGIN BUTTON */
+
+    .st-key-login_card button[kind="primary"] {
+        background: linear-gradient(90deg, #092c58, #164b83) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 9px !important;
+        height: 44px;
+        font-weight: 650;
+        width: 100%;
+        transition: 0.2s ease;
+    }
+
+    .st-key-login_card button[kind="primary"]:hover {
+        background: linear-gradient(90deg, #164b83, #2365a5) !important;
+        box-shadow: 0 5px 15px rgba(9,44,88,0.2);
+    }
+
+
+    /* FORGOT PASSWORD */
+
+    .forgot-password {
+        text-align: right;
+        color: #17549a;
+        font-size: 11px;
+        padding-top: 7px;
+    }
+
+
+    /* BOTTOM CONTENT */
+
+    .secure-text {
+        color: #63748b;
+        font-size: 11px;
+        text-align: center;
+        margin-top: 17px;
+    }
+
+    .skyline {
+        text-align: center;
+        color: #d9e7f8;
+        opacity: 0.8;
+        font-size: 25px;
+        margin-top: 20px;
+        letter-spacing: 5px;
+    }
+
+    .login-footer {
+        text-align: center;
+        color: #8a9bb0;
+        font-size: 10px;
+        margin-top: 10px;
+    }
+
+
+    /* REMOVE FORM BORDER */
+
+    .st-key-login_card .stForm {
+        border: none;
+    }
+
+
+    /* MOBILE RESPONSIVENESS */
+
+    @media (max-width: 750px) {
+
+        .block-container {
+            padding-top: 1rem;
+        }
+
+        .brand-title {
+            font-size: 27px;
+        }
+
+        .brand-tagline {
+            margin-bottom: 20px;
+        }
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+    # =================================================
+    # TWO-COLUMN LOGIN LAYOUT
+    # =================================================
+
+    left, right = st.columns([1.08, 0.92], gap="large")
+
+
+    # =================================================
+    # LEFT SIDE - PROJECT BRANDING
+    # =================================================
+
+    with left:
+
+        st.markdown("""
+        <div class="brand-panel">
+
+            <div class="cap-icon">🎓</div>
+
+            <div class="brand-title">
+                Student Risk<br>
+                Prediction System
             </div>
-        """)
 
-    with right_col:
-        render_html("""
+            <div class="brand-subtitle">
+                AI-Powered Academic Intelligence Platform
+            </div>
+
+            <div class="gold-line"></div>
+
+            <div class="brand-tagline">
+                Predict&nbsp; • &nbsp;Prevent&nbsp; • &nbsp;Support
+            </div>
+
+            <div class="feature-row">
+
+                <div class="feature">
+                    <span class="feature-icon">📈</span>
+                    Risk<br>Prediction
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">🛡️</span>
+                    Early<br>Warning
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">📊</span>
+                    Academic<br>Analytics
+                </div>
+
+            </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+
+    # =================================================
+    # RIGHT SIDE - LOGIN FORM
+    # =================================================
+
+    with right:
+
+        with st.container(key="login_card"):
+
+            st.markdown("""
             <div class="login-heading">
-                <div style="font-size:38px;">🔐</div>
-                <h2>Welcome Back!</h2>
-                <p>Sign in to access your dashboard</p>
+                Welcome Back!
             </div>
-        """)
 
-        render_html("""
-            <div style="background:#EAF2FC; color:#174A87; padding:12px;
-                        border-radius:8px; text-align:center; font-weight:600;
-                        margin-bottom:18px;">
-                Admin / Faculty / Mentor Login
+            <div class="login-subheading">
+                Sign in to continue your academic journey
             </div>
-        """)
+            """, unsafe_allow_html=True)
 
-        with st.form("professional_login_form"):
-            username = st.text_input(
-                "Username", placeholder="Enter your username", key="login_username"
-            )
-            password = st.text_input(
-                "Password", type="password", placeholder="Enter your password",
-                key="login_password"
-            )
-            submitted = st.form_submit_button("Sign In", use_container_width=True)
 
-            if submitted:
-                if login_user(username, password):
-                    st.session_state.authenticated = True
-                    st.session_state.username = username
-                    st.session_state.user_role = USERS[username]["role"]
-                    st.rerun()
-                else:
-                    st.error("Invalid username or password")
+            # LOGIN FORM
 
-        render_html("""
+            with st.form("login_form", clear_on_submit=False):
+
+                username = st.text_input(
+                    "Username",
+                    placeholder="Enter your username"
+                )
+
+                password = st.text_input(
+                    "Password",
+                    placeholder="Enter your password",
+                    type="password"
+                )
+
+
+                # REMEMBER ME AND FORGOT PASSWORD
+
+                remember_col, forgot_col = st.columns([1, 1])
+
+                with remember_col:
+
+                    remember = st.checkbox("Remember Me")
+
+                with forgot_col:
+
+                    st.markdown("""
+                    <div class="forgot-password">
+                        Forgot Password?
+                    </div>
+                    """, unsafe_allow_html=True)
+
+
+                # LOGIN BUTTON
+
+                submitted = st.form_submit_button(
+                    "➜  Login",
+                    use_container_width=True,
+                    type="primary"
+                )
+
+
+                # LOGIN VALIDATION
+
+                if submitted:
+
+                    username = username.strip().lower()
+
+                    if not username or not password:
+
+                        st.error(
+                            "Please enter both username and password."
+                        )
+
+                    elif username in USERS and hmac.compare_digest(
+                        password,
+                        USERS[username]["password"]
+                    ):
+
+                        st.session_state.authenticated = True
+
+                        st.session_state.username = username
+
+                        st.session_state.user_role = USERS[username]["role"]
+
+                        st.session_state.remember_me = remember
+
+                        st.success("Login successful!")
+
+                        st.rerun()
+
+                    else:
+
+                        st.error("Invalid username or password.")
+
+
+            # BOTTOM LOGIN CARD CONTENT
+
+            st.markdown("""
+            <div class="secure-text">
+                ───────── &nbsp; Secure • Trusted • Smart &nbsp; ─────────
+            </div>
+
+            <div class="skyline">
+                ♜ &nbsp; ▥ &nbsp; ♜ &nbsp; ▤ &nbsp; ♜
+            </div>
+
             <div class="login-footer">
-                Student Risk Prediction System<br>
-                Academic Intelligence &amp; Early Warning Platform
+                Student Risk Prediction System
             </div>
-        """)
+            """, unsafe_allow_html=True)
+
+
+# =====================================================
+# AUTHENTICATION HELPER FUNCTIONS
+# =====================================================
+
+def is_authenticated():
+
+    return st.session_state.get("authenticated", False)
+
+
+def get_user_role():
+
+    return st.session_state.get("user_role", None)
+
+
+def get_username():
+
+    return st.session_state.get("username", None)
 
 
 # =====================================================
@@ -207,31 +460,20 @@ def render_login():
 # =====================================================
 
 def logout_user():
-    st.session_state.authenticated = False
-    st.session_state.username = None
-    st.session_state.user_role = None
+
+    keys_to_clear = [
+        "authenticated",
+        "username",
+        "user_role",
+        "remember_me",
+        "_post_login_landing_set",
+        "current_page",
+        "sidebar_page",
+        "nav_select"
+    ]
+
+    for key in keys_to_clear:
+
+        st.session_state.pop(key, None)
+
     st.rerun()
-
-
-# =====================================================
-# AUTHENTICATION STATUS
-# =====================================================
-
-def is_authenticated():
-    return st.session_state.get("authenticated", False)
-
-
-# =====================================================
-# CURRENT USER ROLE
-# =====================================================
-
-def get_user_role():
-    return st.session_state.get("user_role", None)
-
-
-# =====================================================
-# CURRENT USERNAME
-# =====================================================
-
-def get_username():
-    return st.session_state.get("username", None)

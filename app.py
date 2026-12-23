@@ -99,7 +99,78 @@ st.markdown(f"""
 [data-testid="stSidebar"] [data-baseweb="select"] > div {{ background: {control_bg} !important; color: {text_color} !important; border: 1px solid {WHITE} !important; }}
 [data-testid="stSidebar"] [data-baseweb="popover"], [data-testid="stSidebar"] [role="listbox"],
 [data-testid="stSidebar"] [role="option"] {{ background: {control_bg} !important; color: {text_color} !important; }}
-[data-testid="stSidebar"] [role="option"] * {{ color: {NAVY} !important; }}
+
+/* INPUTS AND DROPDOWNS */
+
+[data-testid="stMain"] input,
+[data-testid="stMain"] textarea,
+[data-testid="stMain"] select,
+[data-testid="stMain"] [data-baseweb="select"] > div {
+    background: {control_bg} !important;
+    color: {text_color} !important;
+    border: 1px solid {border_color} !important;
+}
+
+[data-testid="stMain"] input::placeholder,
+[data-testid="stMain"] textarea::placeholder {
+    color: {NAVY} !important;
+    opacity: 1 !important;
+}
+
+/* SIDEBAR DROPDOWN BOX */
+
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    border: 1px solid #D7E0EA !important;
+}
+
+/* SELECTED DROPDOWN TEXT */
+
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+    color: #0B1F3A !important;
+}
+
+/* DROPDOWN ARROW */
+
+[data-testid="stSidebar"] [data-baseweb="select"] svg {
+    fill: #0B1F3A !important;
+    color: #0B1F3A !important;
+}
+
+/* DROPDOWN OPTIONS */
+
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+[role="listbox"] {
+    background: #FFFFFF !important;
+}
+
+[data-baseweb="popover"] [role="option"],
+[role="listbox"] [role="option"] {
+    background: #FFFFFF !important;
+    color: #0B1F3A !important;
+}
+
+[data-baseweb="popover"] [role="option"] *,
+[role="listbox"] [role="option"] * {
+    color: #0B1F3A !important;
+}
+
+/* DROPDOWN HOVER */
+
+[data-baseweb="popover"] [role="option"]:hover {
+    background: #EAF2FF !important;
+}
+
+/* SIDEBAR INPUTS */
+
+[data-testid="stSidebar"] input,
+[data-testid="stSidebar"] textarea {
+    background: #FFFFFF !important;
+    color: #0B1F3A !important;
+    border: 1px solid #D7E0EA !important;
+}
+
 /* Buttons */
 .stButton button, [data-testid="stDownloadButton"] button {{ background: {NAVY} !important; color: {WHITE} !important; border: 1px solid {NAVY} !important; border-radius: 8px !important; font-weight: 600 !important; }}
 .stButton button *, [data-testid="stDownloadButton"] button * {{ color: {WHITE} !important; }}
